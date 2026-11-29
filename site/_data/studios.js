@@ -408,6 +408,8 @@ async function buildStudios(country) {
       instagramHandle,
       instagramUrl,
       tagsArray: tags,
+      opensSunday: /(?:^|[\s,–])So\s+\d/.test(s.opening_hours || ""),
+      isCafe: /café|cafe/i.test(`${s.name || ""} ${s.description || ""}`),
       tagsObjects: toTagObjects(tags),
       // Fuer die Detailseite: Walk-in/Reservation als eigene hervorgehobene
       // Zeile statt normalem Tag, daher hier aus der uebrigen Tag-Liste

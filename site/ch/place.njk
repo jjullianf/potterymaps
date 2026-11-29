@@ -75,9 +75,30 @@
 
   <section class="studio-list">
     <h2>Ateliers {{ p.inName }}</h2>
-    <ul class="place-cards">
+    {% if p.direct.length >= 3 %}
+    <div class="place-filter" id="place-filter" hidden>
+      <div class="place-filter-row">
+        <label class="place-filter-field">Sortierung
+          <select id="pf-sort">
+            <option value="default">Empfohlen</option>
+            <option value="asc">Preis aufsteigend</option>
+            <option value="desc">Preis absteigend</option>
+          </select>
+        </label>
+        {% if p.kind == "region" %}
+        <label class="place-filter-field">Ort
+          <select id="pf-city"><option value="">Alle Orte</option></select>
+        </label>
+        {% endif %}
+      </div>
+      <div class="place-filter-chips" id="pf-chips" role="group" aria-label="Filter"></div>
+      <p class="place-filter-status" id="pf-status" aria-live="polite"></p>
+    </div>
+    {% endif %}
+    <ul class="place-cards" id="place-cards">
       {% for s in p.direct %}{{ placeCard(s) }}{% endfor %}
     </ul>
+    <p class="place-filter-empty" id="pf-empty" hidden>Kein Atelier passt zu dieser Auswahl. <button type="button" class="place-filter-reset" id="pf-reset-2">Filter zurücksetzen</button></p>
     <p class="studio-disclaimer">Alle Angaben ohne Gewähr. Sie stammen aus öffentlich zugänglichen Quellen, vor allem den Websites der Ateliers. Bitte prüfe Preise, Öffnungszeiten und Verfügbarkeit direkt beim Atelier.</p>
   </section>
 
@@ -174,3 +195,93 @@
   };
 </script>
 {% endif %}
+
+<script>
+  (function () {
+    var box = document.getElementById("place-filter");
+    var list = document.getElementById("place-cards");
+    if (!box || !list) return;
+    var cards = Array.prototype.slice.call(list.querySelectorAll(".place-card"));
+    cards.forEach(function (c, i) { c.setAttribute("data-order", i); });
+    var FILTERS = [
+      ["walkin", "Ohne Termin (Walk-in)"],
+      ["kids", "Kinderfreundlich"],
+      ["birthday", "Kindergeburtstage"],
+      ["hen", "Junggesellinnenabschied"],
+      ["corp", "Firmenevents"],
+      ["wheel", "Töpfern"],
+      ["cafe", "Café"],
+      ["sunday", "Sonntags geöffnet"]
+    ];
+    var active = {};
+    var chips = document.getElementById("pf-chips");
+    var sortSel = document.getElementById("pf-sort");
+    var citySel = document.getElementById("pf-city");
+    var status = document.getElementById("pf-status");
+    var empty = document.getElementById("pf-empty");
+
+    // Nur Filter anbieten, die etwas ausschliessen (nicht alle oder keine Karte)
+    FILTERS.forEach(function (f) {
+      var n = cards.filter(function (c) { return c.hasAttribute("data-" + f[0]); }).length;
+      if (n === 0 || n === cards.length) return;
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "place-chip";
+      b.setAttribute("aria-pressed", "false");
+      b.textContent = f[1];
+      b.addEventListener("click", function () {
+        active[f[0]] = !active[f[0]];
+        b.setAttribute("aria-pressed", active[f[0]] ? "true" : "false");
+        apply("filter");
+      });
+      chips.appendChild(b);
+    });
+    if (citySel) {
+      var cities = {};
+      cards.forEach(function (c) { cities[c.getAttribute("data-city")] = true; });
+      Object.keys(cities).sort(function (a, b) { return a.localeCompare(b, "de"); }).forEach(function (name) {
+        var o = document.createElement("option"); o.value = name; o.textContent = name; citySel.appendChild(o);
+      });
+      citySel.addEventListener("change", function () { apply("ort"); });
+    }
+    sortSel.addEventListener("change", function () { apply("sort"); });
+
+    function reset() {
+      active = {};
+      Array.prototype.forEach.call(chips.children, function (b) { b.setAttribute("aria-pressed", "false"); });
+      if (citySel) citySel.value = "";
+      sortSel.value = "default";
+      apply("reset");
+    }
+    document.getElementById("pf-reset-2").addEventListener("click", reset);
+
+    function apply(what) {
+      var mode = sortSel.value;
+      var city = citySel ? citySel.value : "";
+      var shown = 0;
+      cards.forEach(function (c) {
+        var ok = !city || c.getAttribute("data-city") === city;
+        Object.keys(active).forEach(function (k) { if (active[k] && !c.hasAttribute("data-" + k)) ok = false; });
+        c.hidden = !ok;
+        if (ok) shown++;
+      });
+      var sorted = cards.slice().sort(function (a, b) {
+        var oa = +a.getAttribute("data-order"), ob = +b.getAttribute("data-order");
+        if (mode === "default") return oa - ob;
+        var pa = parseFloat(a.getAttribute("data-price")) || 0;
+        var pb = parseFloat(b.getAttribute("data-price")) || 0;
+        // Ateliers ohne Preisangabe immer ans Ende
+        if (!pa && !pb) return oa - ob;
+        if (!pa) return 1;
+        if (!pb) return -1;
+        return (mode === "asc" ? pa - pb : pb - pa) || oa - ob;
+      });
+      sorted.forEach(function (c) { list.appendChild(c); });
+      var filtered = shown !== cards.length;
+      status.textContent = filtered ? shown + " von " + cards.length + " Ateliers" : "";
+      empty.hidden = shown !== 0;
+      try { if (what !== "reset" && window.umami && window.umami.track) window.umami.track("ateliers_filter", { art: what }); } catch (e) {}
+    }
+    box.hidden = false;
+  })();
+</script>

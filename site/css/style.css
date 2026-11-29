@@ -1386,3 +1386,18 @@ h1, h2 { font-family: var(--font-display); font-weight: 600; color: var(--color-
 /* Preis auf der Atelier-Karte hervorheben */
 .place-card-facts .fact-price { background: rgba(102, 113, 79, 0.12); border-color: var(--color-accent-2-hover); grid-column: 1 / -1; }
 .place-card-facts .fact-price .fact-v { font-size: 1.35rem; color: var(--color-price); }
+
+/* Filter und Sortierung auf Stadt-/Regionsseiten */
+.place-filter { margin: 0.8rem 0 1.2rem; padding: 0.9rem; background: var(--color-card); border: 1px solid var(--color-border); border-radius: 14px; }
+.place-filter-row { display: flex; flex-wrap: wrap; gap: 0.7rem 1rem; margin-bottom: 0.7rem; }
+.place-filter-field { display: flex; flex-direction: column; gap: 0.25rem; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--color-text-muted); }
+.place-filter-field select { font: inherit; font-size: 0.95rem; text-transform: none; letter-spacing: 0; color: var(--color-text); padding: 0.45rem 0.6rem; border: 1px solid var(--color-border); border-radius: 8px; background: var(--color-bg); min-width: 11rem; }
+.place-filter-chips { display: flex; flex-wrap: wrap; gap: 0.45rem; }
+.place-chip { font: inherit; font-size: 0.9rem; padding: 0.4rem 0.85rem; border-radius: 999px; border: 1px solid var(--color-border); background: var(--color-bg); color: var(--color-text); cursor: pointer; }
+.place-chip:hover { border-color: var(--color-accent); }
+.place-chip[aria-pressed="true"] { background: var(--color-accent); border-color: var(--color-accent); color: #fff; }
+.place-filter-status { margin: 0.6rem 0 0; font-size: 0.9rem; color: var(--color-text-muted); }
+.place-filter-status:empty { display: none; }
+.place-filter-empty { padding: 1rem; background: var(--color-card); border: 1px solid var(--color-border); border-radius: 12px; }
+.place-filter-reset { font: inherit; background: none; border: 0; padding: 0; color: var(--color-accent); text-decoration: underline; cursor: pointer; }
+.place-card[hidden] { display: none; }

@@ -1,6 +1,6 @@
 {# Volle Atelier-Karte auf Stadt-/Regionsseiten. id="<slug>" ist das Sprungziel der Weiterleitungen. #}
 {% macro placeCard(s, showCity) %}
-<li class="place-card" id="{{ s.slug }}">
+<li class="place-card" id="{{ s.slug }}" data-price="{{ s.price_from | float }}" data-city="{{ s.city }}"{% if "walk-in" in s.tagsArray %} data-walkin="1"{% endif %}{% if "kids-friendly" in s.tagsArray %} data-kids="1"{% endif %}{% if "birthday-parties" in s.tagsArray %} data-birthday="1"{% endif %}{% if "hen-party" in s.tagsArray %} data-hen="1"{% endif %}{% if "corporate-events" in s.tagsArray %} data-corp="1"{% endif %}{% if "pottery-wheel" in s.tagsArray %} data-wheel="1"{% endif %}{% if s.isCafe %} data-cafe="1"{% endif %}{% if s.opensSunday %} data-sunday="1"{% endif %}>
   <div class="place-card-top">
     {% if s.image %}{{ s.cardThumbHtml | safe }}{% endif %}
     <div class="place-card-head">
