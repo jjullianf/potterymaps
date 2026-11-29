@@ -2,7 +2,7 @@
 {
   layout: "base.njk",
   title: "Kontakt | potterymaps",
-  description: "Kontaktiere potterymaps – melde ein neues Atelier oder stell eine Anfrage für ein Event.",
+  description: "Kontaktiere potterymaps – melde ein neues Atelier.",
   pagination: { data: "countries", size: 1, alias: "country" },
   // Gleichwertige Seite in den anderen Laendern (hreflang), siehe base.njk
   pageKey: "kontakt/",
@@ -28,11 +28,6 @@
   <p>Für die häufigsten Anliegen geht es hier direkt zum passenden Formular:</p>
 
   <div class="contact-options">
-    <a class="contact-option" href="{{ country.eventFormPath }}">
-      <i class="ti ti-users"></i>
-      <strong>Event-Anfrage stellen</strong>
-      <span>Firmenevent, Kindergeburtstag, Gruppenanlass oder Junggesellinnenabschied.</span>
-    </a>
     <a class="contact-option" href="{{ country.path }}/studio-eintragen/">
       <i class="ti ti-map-pin-plus"></i>
       <strong>Atelier eintragen oder korrigieren</strong>

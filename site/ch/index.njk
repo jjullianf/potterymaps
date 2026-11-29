@@ -28,7 +28,7 @@
     },
     {
       q: "Eignet sich Keramik bemalen für Firmenevents oder Gruppen?",
-      a: "Ja, viele Ateliers bieten Keramik bemalen auch als Teamevent, Junggesellinnenabschied oder Firmenanlass für Gruppen an. Über unsere Event-Anfrage vermitteln wir dich kostenlos an ein passendes Atelier.",
+      a: "Ja, viele Ateliers bieten Keramik bemalen auch als Teamevent, Junggesellinnenabschied oder Firmenanlass für Gruppen an.",
     },
   ],
   eleventyComputed: {
@@ -37,11 +37,16 @@
     // homeFaqs enthaelt Platzhalter ({{NAME_IN}} usw.), die hier pro Land gefuellt werden.
     homeFaqsLocal: (data) =>
       data.homeFaqs.map((f) => ({ q: data.fillCountryText(data.country, f.q), a: data.fillCountryText(data.country, f.a) })),
-    popularCities: (data) => {
-      return [...(data.cities || [])].sort((a, b) => b.count - a.count);
-    },
-    searchTowns: (data) => {
-      return (data.nearbyTowns || []).map((t) => ({ name: t.name, slug: t.slug }));
+    // Suchvorschlaege: Stadt-/Regionsseiten plus alle Orte mit Atelier, die auf einer Regionsseite stehen.
+    searchPlaces: (data) => {
+      const items = (data.places || []).map((p) => ({ name: p.name, href: p.path, note: p.kind === "region" ? "Region" : "" }));
+      const seen = new Set(items.map((i) => i.name));
+      (data.studios || []).forEach((s) => {
+        if (seen.has(s.city)) return;
+        seen.add(s.city);
+        items.push({ name: s.city, href: s.placePath, note: "Atelier in der Nähe" });
+      });
+      return items;
     },
     homeMapStudios: (data) =>
       (data.studios || [])
@@ -136,7 +141,7 @@
 
   <section class="topic-intro">
     <h2>Teller, Ton oder Porzellan bemalen – oder einfach im Keramik-Café verweilen</h2>
-    <p>Bei potterymaps geht es um mehr als klassisches Keramik bemalen: Viele Ateliers bieten auch das Bemalen von Porzellan an{% if porzellanStudios.length %}, zum Beispiel {% for s in porzellanStudios %}<a href="{{ country.path }}/studio/{{ s.slug }}/">{{ s.name }}</a>{% if not loop.last %}, {% endif %}{% endfor %}{% endif %}. Andere sind gemütliche Keramik-Cafés, in denen du bei einer Tasse Kaffee direkt vor Ort einen Teller zum Bemalen aussuchst oder dein Stück aus Ton bemalst{% if cafeStudios.length %} – etwa bei {% for s in cafeStudios %}<a href="{{ country.path }}/studio/{{ s.slug }}/">{{ s.name }}</a>{% if not loop.last %}, {% endif %}{% endfor %}{% endif %}. Wähle unten deine Stadt und finde das passende Atelier in deiner Nähe.</p>
+    <p>Bei potterymaps geht es um mehr als klassisches Keramik bemalen: Viele Ateliers bieten auch das Bemalen von Porzellan an{% if porzellanStudios.length %}, zum Beispiel {% for s in porzellanStudios %}<a href="{{ s.pagePath }}">{{ s.name }}</a>{% if not loop.last %}, {% endif %}{% endfor %}{% endif %}. Andere sind gemütliche Keramik-Cafés, in denen du bei einer Tasse Kaffee direkt vor Ort einen Teller zum Bemalen aussuchst oder dein Stück aus Ton bemalst{% if cafeStudios.length %} – etwa bei {% for s in cafeStudios %}<a href="{{ s.pagePath }}">{{ s.name }}</a>{% if not loop.last %}, {% endif %}{% endfor %}{% endif %}. Wähle unten deine Stadt und finde das passende Atelier in deiner Nähe.</p>
   </section>
 
   <section class="how-it-works">
@@ -146,12 +151,6 @@
       <li><span class="step-num">2</span><strong>Atelier vergleichen</strong><p>Preise, Öffnungszeiten und Tags auf einen Blick.</p></li>
       <li><span class="step-num">3</span><strong>Termin buchen</strong><p>Direkt beim Atelier per Telefon, E-Mail oder Website.</p></li>
     </ol>
-  </section>
-
-  <section class="cta-events">
-    <h2>Event planen?</h2>
-    <p>Firmenanlass, Kindergeburtstag oder Junggesellinnenabschied – wir vermitteln dich an ein passendes Atelier.</p>
-    <a class="button" href="{{ country.eventFormPath }}" data-umami-event="event-cta-click" data-umami-event-quelle="startseite">Event anfragen</a>
   </section>
 
   <section class="example-studios">
@@ -184,17 +183,7 @@
 </article>
 <script>
   (function () {
-    var cities = [
-      {% for c in popularCities %}{ name: "{{ c.name | escape }}", slug: "{{ c.slug }}", hasOwn: true }{% if not loop.last %},{% endif %}
-      {% endfor %}
-    ];
-    // Orte ohne eigenes Atelier: fuehren zu einer "Ateliers in der Naehe von..."-Seite
-    // (/studios-nahe/<slug>/) statt zu einer eigenen Staedte-Seite.
-    var towns = [
-      {% for t in searchTowns %}{ name: "{{ t.name | escape }}", slug: "{{ t.slug }}", hasOwn: false }{% if not loop.last %},{% endif %}
-      {% endfor %}
-    ];
-    var allPlaces = cities.concat(towns);
+    var allPlaces = {{ searchPlaces | dump | safe }};
     // Englische Alternativnamen, damit z.B. "Geneva" oder "Lucerne" trotzdem
     // beim deutschen Stadt-Hub ("Genève"/"Luzern") landen, statt ins Leere zu
     // laufen - die Stadt selbst wird intern immer einheitlich benannt.
@@ -214,8 +203,8 @@
       }
       matches.slice(0, 6).forEach(function (c) {
         var a = document.createElement("a");
-        a.href = c.hasOwn ? "{{ country.path }}/staedte/" + c.slug + "/" : "{{ country.path }}/studios-nahe/" + c.slug + "/";
-        var note = c.note || (c.hasOwn ? null : "Ateliers in der Nähe");
+        a.href = c.href;
+        var note = c.note || null;
         if (note) {
           a.innerHTML = c.name + ' <span class="suggestion-note">' + note + "</span>";
         } else {
@@ -266,7 +255,7 @@
       }
       var matches = currentMatches();
       if (matches.length) {
-        window.location.href = matches[0].hasOwn ? "{{ country.path }}/staedte/" + matches[0].slug + "/" : "{{ country.path }}/studios-nahe/" + matches[0].slug + "/";
+        window.location.href = matches[0].href;
       }
     });
 

@@ -11,8 +11,11 @@ const eur = (n) =>
     : `CHF ${Number.isInteger(n) ? n : n.toFixed(2)}`;
 // Kurzname fuer Fliesstext: viele Atelier-Namen enthalten SEO-Anhaengsel ("... | Keramik bemalen")
 const shortName = (name) => String(name).split(/\s+[|–-]\s+/)[0].trim();
+// Auf Regionsseiten steht der Ort dabei, weil die Ateliers aus verschiedenen Orten stammen.
+let WITH_CITY = false;
+const lbl = (s) => shortName(s.name) + (WITH_CITY && s.city ? ` in ${s.city}` : "");
 const names = (list, max = 6) => {
-  const n = list.slice(0, max).map((s) => shortName(s.name));
+  const n = list.slice(0, max).map(lbl);
   const more = list.length - n.length;
   const txt = n.length > 1 ? `${n.slice(0, -1).join(", ")} und ${n[n.length - 1]}` : n[0] || "";
   return more > 0 ? `${txt} sowie ${more} weitere` : txt;
@@ -32,9 +35,12 @@ function bookingLabel(s) {
 function buildCityInsights(city, otherCities) {
   const list = city.direct || [];
   CURRENCY = (list[0] && list[0].currency) || "EUR";
+  WITH_CITY = city.kind === "region";
   const n = list.length;
   if (!n) return null;
   const name = city.name;
+  const inName = city.inName || `in ${name}`;
+  const nameEn = city.nameEn || name;
   const atelierWord = (k) => pluralize(k, "Atelier", "Ateliers");
 
   const priced = list
@@ -76,8 +82,8 @@ function buildCityInsights(city, otherCities) {
   if (priced.length) {
     priceAnswer =
       n === 1
-        ? `Keramik bemalen kostet bei ${shortName(priced[0].s.name)} in ${name} ab ${eur(pMin)}.`
-        : `Keramik bemalen in ${name} kostet je nach Atelier ab ${eur(pMin)}.`;
+        ? `Keramik bemalen kostet bei ${lbl(priced[0].s)} ${inName} ab ${eur(pMin)}.`
+        : `Keramik bemalen ${inName} kostet je nach Atelier ab ${eur(pMin)}.`;
     if (priced.length >= 5) priceAnswer += ` Die Einstiegspreise der ${priced.length} ${atelierWord(priced.length)} mit Preisangabe liegen zwischen ${eur(pMin)} und ${eur(pMax)}, der mittlere Wert (Median) liegt bei ${eur(pMed)}.`;
     else if (priced.length >= 3) priceAnswer += ` Die Einstiegspreise der ${priced.length} ${atelierWord(priced.length)} mit Preisangabe liegen zwischen ${eur(pMin)} und ${eur(pMax)}.`;
     else if (priced.length === 2) priceAnswer += ` Die Einstiegspreise liegen bei ${eur(pMin)} und ${eur(pMax)}.`;
@@ -90,12 +96,12 @@ function buildCityInsights(city, otherCities) {
 
   // Englische Suchbegriffe (Pottery Painting) fuer internationale Suchen
   const priceEn = priced.length ? `, with prices starting at ${eur(pMin)}` : "";
-  const englishBlock = `Pottery painting (also called ceramic painting) means you choose an unpainted ceramic piece such as a mug or plate, paint it yourself, and the studio glazes and fires it for you. potterymaps lists ${n} pottery painting ${n === 1 ? "studio" : "studios"} in ${name}${priceEn}. Many studios ask you to book ahead, so check the individual pages for opening hours, prices and booking.`;
+  const englishBlock = `Pottery painting (also called ceramic painting) means you choose an unpainted ceramic piece such as a mug or plate, paint it yourself, and the studio glazes and fires it for you. potterymaps lists ${n} pottery painting ${n === 1 ? "studio" : "studios"} in ${nameEn}${priceEn}. Many studios ask you to book ahead, so check the individual pages for opening hours, prices and booking.`;
 
   // Kennzahlen als Aufzaehlung "Auf einen Blick"
   const facts = [];
-  facts.push(`${n} ${atelierWord(n)} in ${name}`);
-  if (priced.length) facts.push(`Preise ab ${eur(priced[0].p)} (${shortName(priced[0].s.name)})`);
+  facts.push(`${n} ${atelierWord(n)} ${inName}`);
+  if (priced.length) facts.push(`Preise ab ${eur(priced[0].p)} (${lbl(priced[0].s)})`);
   if (priced.length >= 3) facts.push(priced.length >= 5 ? `Einstiegspreise zwischen ${eur(pMin)} und ${eur(pMax)}, Median ${eur(pMed)}` : `Einstiegspreise zwischen ${eur(pMin)} und ${eur(pMax)}`);
   if (noFee.length) facts.push(`${noFee.length} von ${n} ohne separate Studiogebühr`);
   if (walkin.length) facts.push(`${walkin.length} mit Walk-in ohne Termin`);
@@ -105,10 +111,24 @@ function buildCityInsights(city, otherCities) {
   if (corp.length) facts.push(`${corp.length} für Firmenevents`);
   if (sunday.length) facts.push(`${sunday.length} sonntags geöffnet`);
 
+  // Kacheln fuer "Auf einen Blick": Preise zuerst und hervorgehoben.
+  const tiles = [];
+  if (priced.length) tiles.push({ k: "Preise ab", v: eur(pMin), s: n > 1 ? lbl(priced[0].s) : "", hi: true });
+  if (priced.length >= 3 && pMin !== pMax) tiles.push({ k: "Einstiegspreise", v: `${eur(pMin)} bis ${eur(pMax)}`, s: `${priced.length} Ateliers mit Preisangabe`, hi: true });
+  if (noFee.length) tiles.push({ k: "Ohne Ateliergebühr", v: `${noFee.length} von ${n}`, s: "", hi: false });
+  tiles.push({ k: "Ateliers", v: String(n), s: inName, hi: false });
+  if (walkin.length) tiles.push({ k: "Ohne Termin", v: `${walkin.length} von ${n}`, s: "Walk-in möglich", hi: false });
+  if (only.length) tiles.push({ k: "Nur mit Reservierung", v: `${only.length} von ${n}`, s: "", hi: false });
+  if (birthday.length) tiles.push({ k: "Kindergeburtstage", v: `${birthday.length} von ${n}`, s: "", hi: false });
+  if (hen.length) tiles.push({ k: "Junggesellinnenabschiede", v: `${hen.length} von ${n}`, s: "", hi: false });
+  if (corp.length) tiles.push({ k: "Firmenevents", v: `${corp.length} von ${n}`, s: "", hi: false });
+  if (sunday.length) tiles.push({ k: "Sonntags geöffnet", v: `${sunday.length} von ${n}`, s: "", hi: false });
+
   // Vergleichstabelle
   const table = list.map((s) => ({
     name: shortName(s.name),
-    url: `${s.countryConfig.path}/studio/${s.slug}/`,
+    city: s.city,
+    url: `#${s.slug}`,
     price: s.price_from !== "" && !Number.isNaN(Number(s.price_from)) ? `ab ${eur(Number(s.price_from))}` : "",
     example: [lowNum(s.price_mug) ? `Tasse ab ${eur(lowNum(s.price_mug))}` : "", lowNum(s.price_plate) ? `Teller ab ${eur(lowNum(s.price_plate))}` : ""].filter(Boolean).join(", "),
     booking: bookingLabel(s),
@@ -119,7 +139,7 @@ function buildCityInsights(city, otherCities) {
   // FAQ (reiner Text, auch fuer FAQPage-JSON-LD)
   const faqs = [];
   if (priced.length) {
-    let a = `${priceAnswer} Am günstigsten startet ${shortName(priced[0].s.name)}.`;
+    let a = `${priceAnswer} Am günstigsten startet ${lbl(priced[0].s)}.`;
     if (n === 1) {
       if (noFee.length) a += " Das Atelier berechnet keine separate Studiogebühr, bezahlt wird nur das gewählte Keramikstück.";
       if (minSpend.length) a += " Es gilt ein Mindestumsatz pro Person.";
@@ -127,7 +147,7 @@ function buildCityInsights(city, otherCities) {
       if (noFee.length) a += ` ${noFee.length} von ${n} ${atelierWord(n)} ${noFee.length === 1 ? "berechnet" : "berechnen"} keine separate Studiogebühr, bezahlt wird nur das gewählte Keramikstück.`;
       if (minSpend.length) a += ` ${minSpend.length === 1 ? "Ein Atelier verlangt" : `${minSpend.length} Ateliers verlangen`} einen Mindestumsatz pro Person.`;
     }
-    faqs.push({ q: `Was kostet Keramik bemalen in ${name}?`, a });
+    faqs.push({ q: `Was kostet Keramik bemalen ${inName}?`, a });
   }
   if (walkin.length || only.length || empf.length) {
     const parts = [];
@@ -138,45 +158,45 @@ function buildCityInsights(city, otherCities) {
     if (both.length) parts.push(`Walk-in ist möglich, eine Reservierung wird aber empfohlen bei ${names(both, 4)}.`);
     if (empfOnly.length) parts.push(`Eine Reservierung wird empfohlen bei ${names(empfOnly, 4)}.`);
     if (only.length) parts.push(`Nur mit Reservierung geht es bei ${names(only, 4)}.`);
-    faqs.push({ q: `Muss ich in ${name} für Keramik bemalen reservieren?`, a: parts.join(" ") });
+    faqs.push({ q: `Muss ich ${inName} für Keramik bemalen reservieren?`, a: parts.join(" ") });
   }
   if (birthday.length) {
     faqs.push({
-      q: `Wo kann ich in ${name} einen Kindergeburtstag mit Keramik bemalen feiern?`,
-      a: `Kindergeburtstage mit Keramik bemalen bieten in ${name} ${names(birthday, 6)} an. Altersgrenzen, Preise pro Kind und Gruppengrössen stehen auf den jeweiligen Atelier-Seiten.`,
+      q: `Wo kann ich ${inName} einen Kindergeburtstag mit Keramik bemalen feiern?`,
+      a: `Kindergeburtstage mit Keramik bemalen bieten ${inName} ${names(birthday, 6)} an. Altersgrenzen, Preise pro Kind und Gruppengrössen stehen auf den jeweiligen Atelier-Seiten.`,
     });
   }
   if (hen.length || corp.length) {
     const p = [];
     if (hen.length) p.push(`Für Junggesellinnenabschiede nennen ${names(hen, 5)} ein Angebot.`);
     if (corp.length) p.push(`Firmenevents und Teamevents bieten ${names(corp, 5)} an.`);
-    faqs.push({ q: `Wo kann ich in ${name} Keramik bemalen mit einer Gruppe, zum JGA oder als Teamevent?`, a: p.join(" ") });
+    faqs.push({ q: `Wo kann ich ${inName} Keramik bemalen mit einer Gruppe, zum JGA oder als Teamevent?`, a: p.join(" ") });
   }
   const withPickup = list.filter((s) => s.pickup_time);
   if (withPickup.length) {
-    const ex = withPickup.slice(0, 3).map((s) => `${shortName(s.name)}: ${firstSentence(s.pickup_time)}`).join("; ");
+    const ex = withPickup.slice(0, 3).map((s) => `${lbl(s)}: ${firstSentence(s.pickup_time)}`).join("; ");
     faqs.push({
-      q: `Wie lange dauert es, bis die bemalte Keramik in ${name} fertig ist?`,
+      q: `Wie lange dauert es, bis die bemalte Keramik ${inName} fertig ist?`,
       a: `Nach dem Bemalen glasiert und brennt das Atelier dein Stück. Die Wartezeit unterscheidet sich je nach Atelier, zum Beispiel ${ex}. Die genaue Abholzeit steht auf der jeweiligen Atelier-Seite.`,
     });
   }
   if (sunday.length) {
-    faqs.push({ q: `Wo kann ich in ${name} am Sonntag Keramik bemalen?`, a: `Sonntags geöffnet sind laut Öffnungszeiten ${names(sunday, 6)}. Prüfe vor dem Besuch die aktuellen Zeiten auf der Atelier-Seite oder beim Atelier.` });
+    faqs.push({ q: `Wo kann ich ${inName} am Sonntag Keramik bemalen?`, a: `Sonntags geöffnet sind laut Öffnungszeiten ${names(sunday, 6)}. Prüfe vor dem Besuch die aktuellen Zeiten auf der Atelier-Seite oder beim Atelier.` });
   }
 
   // Metatexte
   const pp = priced.length ? ` ab ${eur(pMin)}` : "";
-  let title = `Keramik bemalen / Pottery Painting in ${name}: ${n} ${atelierWord(n)}${pp}`;
+  let title = `Keramik bemalen / Pottery Painting ${inName}: ${n} ${atelierWord(n)}${pp}`;
   if (title.length < 58) title += " | potterymaps";
   const bits = [n === 1 ? "1 Atelier" : `${n} ${atelierWord(n)} im Vergleich`];
   if (priced.length) bits.push(`ab ${eur(priced[0].p)}`);
   if (walkin.length) bits.push("Walk-in");
   if (birthday.length) bits.push("Kindergeburtstag");
-  let description = `Keramik bemalen (Pottery Painting) in ${name}: ${bits.join(", ")} – mit Preisen, Öffnungszeiten, Karte und Tipps für Gruppen und Events.`;
-  if (description.length > 158) description = `Keramik bemalen (Pottery Painting) in ${name}: ${n === 1 ? "Atelier" : `${n} ${atelierWord(n)} im Vergleich`} – Preise, Öffnungszeiten, Karte, Tipps für Gruppen.`;
+  let description = `Keramik bemalen (Pottery Painting) ${inName}: ${bits.join(", ")} – mit Preisen, Öffnungszeiten, Karte und Tipps für Gruppen und Events.`;
+  if (description.length > 158) description = `Keramik bemalen (Pottery Painting) ${inName}: ${n === 1 ? "Atelier" : `${n} ${atelierWord(n)} im Vergleich`} – Preise, Öffnungszeiten, Karte, Tipps für Gruppen.`;
 
   // Dynamischer Absatz zur Intro
-  let summary = `potterymaps listet aktuell ${n} ${atelierWord(n)} zum Keramik bemalen in ${name}`;
+  let summary = `potterymaps listet aktuell ${n} ${atelierWord(n)} zum Keramik bemalen ${inName}`;
   if (priced.length) summary += n === 1 ? `, Preise ab ${eur(priced[0].p)}` : `, die Preise beginnen bei ${eur(priced[0].p)}`;
   summary += ".";
   if (n === 1) summary += walkin.length ? " Du kannst dort ohne Termin vorbeikommen." : only.length ? " Das Atelier arbeitet nur mit Reservierung." : "";
@@ -186,6 +206,7 @@ function buildCityInsights(city, otherCities) {
 
   return {
     facts,
+    tiles,
     table,
     faqs,
     title,
@@ -199,7 +220,7 @@ function buildCityInsights(city, otherCities) {
           "@type": "FAQPage",
           mainEntity: [
             ...faqs.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
-            { "@type": "Question", name: `Where can I go pottery painting in ${name}?`, acceptedAnswer: { "@type": "Answer", text: englishBlock } },
+            { "@type": "Question", name: `Where can I go pottery painting in ${nameEn}?`, acceptedAnswer: { "@type": "Answer", text: englishBlock } },
           ],
         }
       : null,

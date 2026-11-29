@@ -74,7 +74,7 @@
 <ul class="blog-studio-list">
   {% for s in studios | sort(attribute="city") %}
   {% if s.special_events and ("Kindergeburtstag" in s.special_events) %}
-  <li><a href="/ch/studio/{{ s.slug }}/">{{ s.name }}</a> ({{ s.city }})</li>
+  <li><a href="{{ s.pagePath }}">{{ s.name }}</a> ({{ s.city }})</li>
   {% endif %}
   {% endfor %}
 </ul>

@@ -14,7 +14,6 @@ const COUNTRIES = {
     // Textbausteine fuer die Startseiten-FAQ (Preise/Beispielstaedte)
     faqPriceLead: " und liegen meist zwischen CHF 15 und 50,",
     faqExampleCities: ", u. a. in Zürich, Basel, Bern, Genf, Luzern und vielen weiteren Städten",
-    eventFormPath: "/grosse-anfrage/",
     currency: "CHF",
     mapView: { lat: 46.9, lng: 8.2, zoom: 8 },
     richCityPages: true,
@@ -34,7 +33,6 @@ const COUNTRIES = {
     regionsPhrase: "Orten in Deutschland",
     faqPriceLead: ",",
     faqExampleCities: "",
-    eventFormPath: "/de/event-anfrage/",
     currency: "EUR",
     mapView: { lat: 51.1, lng: 10.4, zoom: 6 },
     mapFit: true,

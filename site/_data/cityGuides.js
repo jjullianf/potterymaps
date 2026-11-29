@@ -118,6 +118,7 @@ function toEntry(s) {
     name: s.name,
     shortName: shortName(s.name),
     slug: s.slug,
+    pagePath: s.pagePath,
     city: s.city,
     address: s.address,
     priceFrom: s.price_from || "",
@@ -215,7 +216,7 @@ module.exports = async function () {
         (groupBits.length
           ? `Ja. Von den ${n} Ateliers in ${name} ${joinList(groupBits)}. `
           : `Gruppen sind in ${name} nach Absprache mit dem Atelier möglich. `) +
-        `Fragt früh an, vor allem bei mehr als 6 bis 8 Personen. Über die Event-Anfrage von potterymaps vermitteln wir dich kostenlos an ein passendes Atelier.`,
+        `Fragt früh an, vor allem bei mehr als 6 bis 8 Personen.`,
     });
 
     faqs.push({

@@ -1,0 +1,176 @@
+---js
+{
+  pagination: {
+    data: "allPlaces",
+    size: 1,
+    alias: "placeData",
+  },
+  // Land direkt aus dem Eintrag: permalink wird vor eleventyComputed ausgewertet.
+  permalink: (data) => data.placeData.permalink,
+  layout: "base.njk",
+  eleventyComputed: {
+    country: (data) => data.placeData.country,
+    title: (data) => data.placeData.insights.title,
+    description: (data) => data.placeData.insights.description,
+    noindex: (data) => data.placeData.noindexEffective,
+    jsonLdFaq: (data) => data.placeData.insights.jsonLdFaq,
+    jsonLdItemList: (data) => data.placeData.jsonLdItemList,
+    jsonLdBreadcrumb: (data) => data.placeData.jsonLdBreadcrumb,
+    mapStudiosForJs: (data) =>
+      (data.placeData.mapStudios || []).map((s) => ({ lat: s.lat, lng: s.lng, popupHtml: s.mapPopupHtmlCompact })),
+  },
+}
+---
+{% from "place-card.njk" import placeCard %}
+{% set p = placeData %}
+<article class="city-page place-page">
+  <p class="breadcrumb"><a href="{{ country.path }}/">Startseite</a> &raquo; <a href="{{ country.path }}/alle-staedte/">Alle Städte</a> &raquo; {% if p.region %}<a href="{{ p.region.path }}">{{ p.region.name }}</a> &raquo; {% endif %}{{ p.name }}</p>
+
+  <div class="city-header city-header-placeholder">
+    <h1>Keramik bemalen {% if p.kind == "region" %}{{ p.inName }}{% else %}{{ p.name }}{% endif %}</h1>
+  </div>
+
+  <div class="city-intro place-intro">
+    {% if p.hasIntro %}
+      {% for para in p.intro.split("\n\n") %}<p>{{ para }}</p>{% endfor %}
+    {% else %}
+      <p>{% if p.fallbackLead %}{{ p.fallbackLead }} {% endif %}{{ p.insights.summary }}</p>
+    {% endif %}
+  </div>
+
+  <section class="city-facts">
+    <h2>Keramik bemalen {{ p.inName }} auf einen Blick</h2>
+    <ul class="fact-tiles">
+      {% for f in p.insights.tiles %}<li class="fact-tile{% if f.hi %} fact-tile-hi{% endif %}"><span class="fact-tile-k">{{ f.k }}</span><strong class="fact-tile-v">{{ f.v }}</strong>{% if f.s %}<span class="fact-tile-s">{{ f.s }}</span>{% endif %}</li>{% endfor %}
+    </ul>
+  </section>
+
+  {% if p.insights.priceAnswer %}
+  <section class="city-price-answer">
+    <h2>Was kostet Keramik bemalen {{ p.inName }}?</h2>
+    <p>{{ p.insights.priceAnswer }}</p>
+  </section>
+  {% endif %}
+
+  {% if p.mapStudios.length %}
+  <div class="map-consent-gate leaflet-consent-gate" data-init-fn="__initCityMap">
+    <p>Für die Karte wird eine Verbindung zu OpenStreetMap-Kartenservern hergestellt, wobei deine IP-Adresse übermittelt wird.</p>
+    <button type="button" class="button map-consent-load-btn">Karte laden</button>
+    <div class="leaflet-consent-target" hidden>
+      <div id="city-detail-map" class="city-detail-map"></div>
+    </div>
+  </div>
+  {% endif %}
+
+  {% if p.teasers.length %}
+  <section class="nearby-towns place-teasers">
+    <h2>Städte {{ p.inName }} mit eigener Seite</h2>
+    <ul class="town-chips">
+      {% for t in p.teasers %}
+      <li><a class="town-chip" href="{{ t.path }}">{{ t.name }} <span class="count">{{ t.count }} {{ pluralize(t.count, "Atelier", "Ateliers") }}</span></a></li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+
+  <section class="studio-list">
+    <h2>Ateliers {{ p.inName }}</h2>
+    <ul class="place-cards">
+      {% for s in p.direct %}{{ placeCard(s) }}{% endfor %}
+    </ul>
+    <p class="studio-disclaimer">Alle Angaben ohne Gewähr. Sie stammen aus öffentlich zugänglichen Quellen, vor allem den Websites der Ateliers. Bitte prüfe Preise, Öffnungszeiten und Verfügbarkeit direkt beim Atelier.</p>
+  </section>
+
+  {% if p.insights.table.length > 1 %}
+  <section class="city-compare">
+    <h2>Ateliers {{ p.inName }} im Vergleich</h2>
+    <div class="city-compare-scroll">
+      <table>
+        <thead><tr><th>Atelier</th><th>Preis</th><th>Termin</th><th>Kinder</th><th>Gruppen</th></tr></thead>
+        <tbody>
+          {% for r in p.insights.table %}
+          <tr><td><a href="{{ r.url }}">{{ r.name }}</a>{% if p.kind == "region" %}<br><small>{{ r.city }}</small>{% endif %}</td><td>{{ r.price or "–" }}{% if r.example %}<br><small>{{ r.example }}</small>{% endif %}</td><td>{{ r.booking or "–" }}</td><td>{{ r.kids or "–" }}</td><td>{{ r.groups or "–" }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <p class="city-compare-note">Angaben laut Websites der Ateliers. Preise und Zeiten können sich ändern, bitte vor dem Besuch kurz prüfen.</p>
+  </section>
+  {% endif %}
+
+  {% if p.insights.faqs.length %}
+  <section class="city-faq">
+    <h2>Häufige Fragen zu Keramik bemalen {{ p.inName }}</h2>
+    {% for f in p.insights.faqs %}
+    <div class="faq-item">
+      <h3 class="faq-q">{{ f.q }}</h3>
+      <p>{{ f.a }}</p>
+    </div>
+    {% endfor %}
+  </section>
+  {% endif %}
+
+  <section class="city-english" lang="en">
+    <h2>Pottery painting in {{ p.nameEn }}</h2>
+    <p>{{ p.insights.englishBlock }}</p>
+  </section>
+
+  {% if p.region %}
+  <section class="nearby-towns">
+    <h2>Weitere Ateliers in der Region</h2>
+    <ul class="town-chips">
+      <li><a class="town-chip" href="{{ p.region.path }}">{{ p.region.name }} <span class="count">{{ p.region.count }} {{ pluralize(p.region.count, "Atelier", "Ateliers") }}</span></a></li>
+    </ul>
+  </section>
+  {% endif %}
+
+  {% if p.insights.otherCities.length %}
+  <section class="nearby-towns">
+    <h2>Keramik bemalen in anderen Städten</h2>
+    <ul class="town-chips">
+      {% for t in p.insights.otherCities %}
+      <li><a class="town-chip" href="{{ country.path }}/staedte/{{ t.slug }}/">{{ t.name }} <span class="count">{{ t.count }} {{ pluralize(t.count, "Atelier", "Ateliers") }}</span></a></li>
+      {% endfor %}
+    </ul>
+    <a class="back-to-map-link" href="{{ country.path }}/alle-staedte/">Alle Städte ansehen →</a>
+  </section>
+  {% endif %}
+
+  <section class="cta-missing">
+    <h2>Dein Atelier fehlt?</h2>
+    <p>Wir wachsen laufend weiter. Kennst du ein weiteres Atelier {{ p.inName }}, das hier noch nicht gelistet ist?</p>
+    <a class="button" href="{{ country.path }}/studio-eintragen/">Trag es ein</a>
+  </section>
+</article>
+
+{% if p.mapStudios.length %}
+<script>
+  window.__initCityMap = function () {
+    var studios = {{ mapStudiosForJs | dump | safe }};
+    var map = L.map('city-detail-map', { scrollWheelZoom: false });
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>-Mitwirkende',
+      maxZoom: 18,
+      className: "map-tiles-muted",
+    }).addTo(map);
+
+    var dotIcon = L.divIcon({
+      className: "map-marker-dot-wrap",
+      html: '<div class="map-marker-dot"></div>',
+      iconSize: [14, 14],
+    });
+    var bounds = L.latLngBounds([]);
+    studios.forEach(function (s) {
+      var marker = L.marker([s.lat, s.lng], { icon: dotIcon }).addTo(map);
+      window.potterymapsBindCard(marker, map, s.popupHtml);
+      bounds.extend([s.lat, s.lng]);
+    });
+    {% if p.kind == "city" and not country.mapFit and p.lat %}
+    // Schweizer Staedte: fester Zoom auf das Stadtzentrum (nur die Stadt selbst sichtbar).
+    map.setView([{{ p.lat }}, {{ p.lng }}], 12);
+    {% else %}
+    map.fitBounds(bounds, { padding: [30, 30], maxZoom: {% if p.kind == "city" %}14{% else %}11{% endif %} });
+    {% endif %}
+  };
+</script>
+{% endif %}

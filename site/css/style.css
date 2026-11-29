@@ -850,7 +850,8 @@ h1, h2 { font-family: var(--font-display); font-weight: 600; color: var(--color-
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 0.5rem;
+  flex-wrap: wrap;
+  gap: 0.4rem 0.5rem;
   padding: 1rem;
   height: 100%;
   box-sizing: border-box;
@@ -860,6 +861,7 @@ h1, h2 { font-family: var(--font-display); font-weight: 600; color: var(--color-
 }
 .all-cities-grid a:hover { color: var(--color-accent); }
 .all-cities-grid a span:first-child {
+  flex: 1 1 7rem;
   min-width: 0;
   overflow-wrap: break-word;
   hyphens: auto;
@@ -1351,3 +1353,36 @@ h1, h2 { font-family: var(--font-display); font-weight: 600; color: var(--color-
   .nav-country-menu a { flex: 1 1 0; width: auto; text-align: center; border: 1px solid var(--color-border); border-radius: 999px; padding: 0.4rem 0.5rem; }
   #site-nav .nav-country-menu a { width: auto; border-bottom: 1px solid var(--color-border); }
 }
+
+/* ---- Stadt-/Regionsseiten: volle Atelier-Karten (ch/place.njk, _includes/place-card.njk) ---- */
+.place-cards { list-style: none; padding: 0; display: grid; grid-template-columns: 1fr; gap: 1rem; }
+.place-card { background: var(--color-card); border: 1px solid var(--color-border); border-radius: 16px; padding: 0.9rem; scroll-margin-top: 80px; }
+.place-card:target { border-color: var(--color-accent); box-shadow: 0 0 0 2px var(--color-accent); }
+.place-card-top { display: flex; gap: 0.9rem; align-items: flex-start; margin-bottom: 0.75rem; }
+.place-card-top .studio-card-thumb { flex: 0 0 110px; width: 110px; margin: 0; }
+.place-card-head { min-width: 0; flex: 1; }
+.place-card-name { margin: 0; font-family: var(--font-display); font-size: 1.15rem; line-height: 1.25; overflow-wrap: anywhere; }
+.place-card-address { margin: 0.25rem 0 0; font-size: 0.88rem; color: var(--color-text-muted); }
+.place-card-facts .fact-v { font-size: 1rem; }
+.place-card-desc { margin: 0.75rem 0 0; font-size: 0.92rem; line-height: 1.5; }
+.place-card-more { margin-top: 0.5rem; font-size: 0.9rem; }
+.place-card-more summary { cursor: pointer; font-weight: 600; color: var(--color-accent); }
+.place-card-more-body ul { padding-left: 1.1rem; margin: 0.5rem 0; }
+.place-card-more-body li { margin-bottom: 0.3rem; overflow-wrap: anywhere; }
+.place-card-report { margin: 0.4rem 0 0; font-size: 0.82rem; }
+.place-intro p { margin: 0 0 0.8rem; max-width: 760px; line-height: 1.6; }
+@media (min-width: 900px) { .place-cards { grid-template-columns: 1fr 1fr; } .place-card-top .studio-card-thumb { flex-basis: 130px; width: 130px; } }
+@media (max-width: 420px) { .place-card-top .studio-card-thumb { flex-basis: 84px; width: 84px; } }
+@media (max-width: 420px) { .place-card-facts .fact-k { font-size: 0.68rem; letter-spacing: 0.02em; } }
+
+/* Kacheln "Auf einen Blick" */
+.fact-tiles { list-style: none; padding: 0; margin: 0.8rem 0 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 0.7rem; }
+.fact-tile { background: var(--color-card); border: 1px solid var(--color-border); border-radius: 12px; padding: 0.7rem 0.9rem; display: flex; flex-direction: column; gap: 0.1rem; min-width: 0; }
+.fact-tile-k { font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--color-text-muted); }
+.fact-tile-v { font-size: 1.25rem; line-height: 1.25; }
+.fact-tile-s { font-size: 0.82rem; color: var(--color-text-muted); }
+.fact-tile-hi { background: rgba(102, 113, 79, 0.12); border-color: var(--color-accent-2-hover); }
+.fact-tile-hi .fact-tile-v { color: var(--color-price); font-size: 1.5rem; }
+/* Preis auf der Atelier-Karte hervorheben */
+.place-card-facts .fact-price { background: rgba(102, 113, 79, 0.12); border-color: var(--color-accent-2-hover); grid-column: 1 / -1; }
+.place-card-facts .fact-price .fact-v { font-size: 1.35rem; color: var(--color-price); }

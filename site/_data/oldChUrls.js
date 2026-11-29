@@ -1,6 +1,4 @@
-const studiosFn = require("./studios.js");
-const citiesFn = require("./cities.js");
-const nearbyTownsFn = require("./nearbyTowns.js");
+const restructureRedirects = require("./restructureRedirects.js");
 
 // Statische Seiten, die es vor dem Laenderumzug bereits an der Wurzel gab und
 // die jetzt unter /ch/ liegen - "geneva"/"lucerne" sind hier bewusst nicht
@@ -11,7 +9,6 @@ const nearbyTownsFn = require("./nearbyTowns.js");
 const STATIC_PAGES = [
   "/alle-staedte/",
   "/karte/",
-  "/events/",
   "/kontakt/",
   "/ueber-uns/",
   "/impressum/",
@@ -21,27 +18,22 @@ const STATIC_PAGES = [
   "/blog/weihnachts-teamevent-ideen/",
 ];
 
-// Baut fuer jede vor dem /ch/-Umzug existierende URL eine Weiterleitung auf
-// ihre neue Adresse - Grundlage fuer redirect-old-urls.njk (eine generierte
-// Seite pro Eintrag statt manuell gepflegter Einzeldateien).
+const EVENT_REDIRECTS = [
+  ["/events/", "/ch/"],
+  ["/ch/events/", "/ch/"],
+  ["/grosse-anfrage/", "/ch/"],
+  ["/grosse-anfrage/danke/", "/ch/"],
+  ["/de/events/", "/de/"],
+  ["/de/event-anfrage/", "/de/"],
+  ["/de/event-anfrage/danke/", "/de/"],
+];
+
+// Liefert alle Weiterleitungen (Grundlage fuer redirect-old-urls.njk): die statischen Seiten
+// von vor dem /ch/-Umzug plus alle URLs der alten Atelier-/Orts-Struktur (siehe
+// restructureRedirects.js). Alle Ziele sind Endziele, also keine Weiterleitungsketten.
 module.exports = async function () {
-  const studios = await studiosFn();
-  const cities = await citiesFn();
-  const nearbyTowns = await nearbyTownsFn();
-
-  const entries = STATIC_PAGES.map((p) => ({ oldPath: p, newPath: `/ch${p}` }));
-
-  cities.forEach((c) => {
-    entries.push({ oldPath: `/staedte/${c.slug}/`, newPath: `/ch/staedte/${c.slug}/` });
-  });
-
-  studios.forEach((s) => {
-    entries.push({ oldPath: `/studio/${s.slug}/`, newPath: `/ch/studio/${s.slug}/` });
-  });
-
-  nearbyTowns.forEach((t) => {
-    entries.push({ oldPath: `/studios-nahe/${t.slug}/`, newPath: `/ch/studios-nahe/${t.slug}/` });
-  });
-
-  return entries;
+  const entries = STATIC_PAGES.map((p) => ({ oldPath: p, newPath: `/ch${p}`, canonicalPath: `/ch${p}` }));
+  // Gestrichene Event-Seiten (Events-Uebersicht und Anfrageformular): zurueck auf die Startseite.
+  EVENT_REDIRECTS.forEach(([oldPath, newPath]) => entries.push({ oldPath, newPath, canonicalPath: newPath }));
+  return entries.concat(await restructureRedirects());
 };

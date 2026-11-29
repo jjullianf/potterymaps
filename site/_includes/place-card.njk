@@ -1,0 +1,59 @@
+{# Volle Atelier-Karte auf Stadt-/Regionsseiten. id="<slug>" ist das Sprungziel der Weiterleitungen. #}
+{% macro placeCard(s, showCity) %}
+<li class="place-card" id="{{ s.slug }}">
+  <div class="place-card-top">
+    {% if s.image %}{{ s.cardThumbHtml | safe }}{% endif %}
+    <div class="place-card-head">
+      <h3 class="place-card-name">{{ s.name }}{% if s.featured %} <span class="featured-badge">Empfohlen</span>{% endif %}</h3>
+      <p class="place-card-address"><i class="ti ti-map-pin"></i> {{ s.address }}</p>
+      {% if s.topTagsObjects.length %}
+      <div class="tags tags-small">
+        {% for tag in s.topTagsObjects %}<span class="tag tag-{{ tag.category }}"><i class="ti {{ tag.icon }}"></i>{{ tag.label }}</span>{% endfor %}
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="glance-grid place-card-facts">
+    {% if s.glance.price %}
+    <div class="fact fact-price"><div class="fact-k"><i class="ti ti-tag"></i>Preis</div><div class="fact-v">{{ s.glance.price.value }}</div>{% if s.glance.price.sub %}<div class="fact-s">{{ s.glance.price.sub }}</div>{% endif %}</div>
+    {% endif %}
+    {% if s.glance.termin %}
+    <div class="fact{% if s.glance.termin.green %} fact-green{% endif %}"><div class="fact-k"><i class="ti ti-door-enter"></i>Termin</div><div class="fact-v">{{ s.glance.termin.value }}</div><div class="fact-s">{{ s.glance.termin.sub }}</div></div>
+    {% endif %}
+    {% if s.glance.hours %}
+    <div class="fact"><div class="fact-k"><i class="ti ti-clock"></i>Öffnungszeiten</div><div class="fact-v">{{ s.glance.hours.value }}</div>{% if s.glance.hours.sub %}<div class="fact-s">{{ s.glance.hours.sub }}</div>{% endif %}</div>
+    {% endif %}
+    {% if s.glance.pickup %}
+    <div class="fact"><div class="fact-k"><i class="ti ti-package"></i>Abholzeit</div><div class="fact-v">{{ s.glance.pickup.value }}</div>{% if s.glance.pickup.sub %}<div class="fact-s">{{ s.glance.pickup.sub }}</div>{% endif %}</div>
+    {% endif %}
+  </div>
+
+  {% if s.description %}<p class="place-card-desc">{{ s.description | truncate(220) }}</p>{% endif %}
+
+  {% if s.description.length > 220 or s.opening_hours or s.price_note or s.pickup_time or s.special_events or s.email or s.instagramUrl %}
+  <details class="place-card-more">
+    <summary>Mehr Infos</summary>
+    <div class="place-card-more-body">
+      {% if s.description.length > 220 %}<p>{{ s.description | linkify | safe }}</p>{% endif %}
+      <ul>
+        {% if s.opening_hours %}<li><strong>Öffnungszeiten:</strong> {{ s.opening_hours | linkify | safe }}</li>{% endif %}
+        {% if s.price_note %}<li>{{ s.price_note | linkify | safe }}</li>{% endif %}
+        {% if s.pickup_time %}<li><strong>Abholzeit:</strong> {{ s.pickup_time | linkify | safe }}</li>{% endif %}
+        {% if s.special_events %}<li><strong>Besondere Events:</strong> {{ s.special_events | linkify | safe }}</li>{% endif %}
+        {% if s.phone %}<li><strong>Telefon:</strong> <a href="tel:{{ s.phone }}">{{ s.phone }}</a></li>{% endif %}
+        {% if s.email %}<li><strong>E-Mail:</strong> <a href="mailto:{{ s.email }}">{{ s.email }}</a></li>{% endif %}
+        {% if s.instagramUrl %}<li><strong>Instagram:</strong> <a href="{{ s.instagramUrl }}" rel="nofollow noopener" target="_blank">@{{ s.instagramHandle }}</a></li>{% endif %}
+      </ul>
+      <p class="place-card-report"><a href="{{ s.countryConfig.path }}/studio-eintragen/?studio={{ s.name | urlencode }}">Fehler gefunden? Melden</a></p>
+    </div>
+  </details>
+  {% endif %}
+
+  <div class="glance-actions">
+    {% if s.phone %}<a class="glance-btn glance-btn-primary" href="tel:{{ s.phone }}"><i class="ti ti-phone"></i>Anrufen</a>{% endif %}
+    <a class="glance-btn" href="https://www.google.com/maps/dir/?api=1&destination={{ (s.address + ' ' + s.city) | urlencode }}" target="_blank" rel="noopener"><i class="ti ti-map-pin"></i>Route</a>
+    {% if s.website %}<a class="glance-btn studio-website-link" href="{{ s.website | withUtm }}" rel="nofollow noopener" target="_blank" data-studio-slug="{{ s.slug }}" data-studio-name="{{ s.name | e }}"><i class="ti ti-world"></i>Website</a>{% endif %}
+  </div>
+</li>
+{% endmacro %}

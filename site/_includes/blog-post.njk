@@ -20,9 +20,11 @@ layout: base.njk
   {% endfor %}
   {% endif %}
 
+  {% if ctaHref %}
   <section class="cta-events">
     <h2>{{ ctaHeading or "Event planen?" }}</h2>
     <p>{{ ctaText or "Beschreib uns kurz Gruppengrösse, Wunschort und -termin – wir vermitteln dich kostenlos an ein passendes Atelier." }}</p>
-    <a class="button" href="{{ ctaHref or country.eventFormPath }}" data-umami-event="event-cta-click" data-umami-event-quelle="blog">{{ ctaLabel or "Event anfragen" }}</a>
+    <a class="button" href="{{ ctaHref }}" data-umami-event="event-cta-click" data-umami-event-quelle="blog">{{ ctaLabel }}</a>
   </section>
+  {% endif %}
 </article>

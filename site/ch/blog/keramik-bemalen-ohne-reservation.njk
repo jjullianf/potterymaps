@@ -84,7 +84,7 @@
 <p>Diese {{ zhList.length }} Ateliers in Zürich sind als Walk-in gelistet:</p>
 <ul class="blog-studio-list">
   {% for s in zhList %}
-  <li><a href="/ch/studio/{{ s.slug }}/">{{ s.name }}</a>{% if s.price_from %}, ab CHF {{ s.price_from }}{% endif %}{% if "reservation-empfohlen" in s.tagsArray %} (Reservation empfohlen){% endif %}</li>
+  <li><a href="{{ s.pagePath }}">{{ s.name }}</a>{% if s.price_from %}, ab CHF {{ s.price_from }}{% endif %}{% if "reservation-empfohlen" in s.tagsArray %} (Reservation empfohlen){% endif %}</li>
   {% endfor %}
 </ul>
 <p>Teller, Tassen und Schalen bemalst du in allen diesen Ateliers direkt vor Ort. Öffnungszeiten, Adresse und Preise stehen auf der jeweiligen Atelier-Seite. Alle Zürcher Ateliers, auch die mit Reservation, findest du unter <a href="/ch/staedte/zuerich/">Keramik bemalen Zürich</a>.</p>
@@ -95,7 +95,7 @@
 <h2>Walk-in-Ateliers in weiteren Städten</h2>
 <ul class="blog-studio-list">
   {% for s in otherList %}
-  <li><a href="/ch/studio/{{ s.slug }}/">{{ s.name }}</a> ({{ s.city }}){% if s.price_from %}, ab CHF {{ s.price_from }}{% endif %}{% if "reservation-empfohlen" in s.tagsArray %} (Reservation empfohlen){% endif %}</li>
+  <li><a href="{{ s.pagePath }}">{{ s.name }}</a> ({{ s.city }}){% if s.price_from %}, ab CHF {{ s.price_from }}{% endif %}{% if "reservation-empfohlen" in s.tagsArray %} (Reservation empfohlen){% endif %}</li>
   {% endfor %}
 </ul>
 

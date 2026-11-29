@@ -6,6 +6,7 @@ const neighborMap = require("./neighborMap.js");
 const targetCities = require("./targetCities.js");
 const studioImage = require("../_11ty/studioImage.js");
 const { getImageList } = require("../_11ty/studioImages.js");
+const { assignPlaces } = require("../_11ty/placeAssignment.js");
 
 const STUDIOS_JSON_PATH = path.join(
   __dirname,
@@ -18,8 +19,6 @@ const STUDIOS_JSON_PATH = path.join(
 
 const targetSlugSet = new Set(targetCities.map((c) => c.slug));
 
-// Exakt portierte Logik aus editor-server/public/index.html (generateAutoFAQ / getCustomFaq),
-// damit die FAQ auf der oeffentlichen Seite identisch zum Editor ist.
 // CHF wird wie bisher vorangestellt ("CHF 20"), Euro nachgestellt mit Komma ("20,50 €").
 function money(currency, amount) {
   return currency === "EUR" ? `${String(amount).replace(/(\d)\.(\d)/g, "$1,$2")} €` : `${currency} ${amount}`;
@@ -39,78 +38,6 @@ function priceFrom(label, currency, value) {
 function feeText(currency, value) {
   const v = String(value).trim();
   return PLAIN_NUMBER.test(v) ? `Ateliergebühr ${money(currency, v)}` : `Ateliergebühr: ${v}`;
-}
-
-function generateAutoFAQ(s) {
-  const faqs = [];
-  const name = s.name || "diesem Atelier";
-  const city = s.city || "";
-  const currency = s.currency || "CHF";
-  const hasPrice =
-    (s.price_mug && s.price_mug.trim()) ||
-    (s.price_plate && s.price_plate.trim()) ||
-    (s.studio_fee && s.studio_fee.trim());
-  if (hasPrice) {
-    let parts = [];
-    if (s.price_mug) parts.push(priceFrom("Tasse", currency, s.price_mug));
-    if (s.price_plate) parts.push(priceFrom("Teller", currency, s.price_plate));
-    if (s.studio_fee) parts.push(feeText(currency, s.studio_fee));
-    let answer =
-      "Bei " + name + (city ? " in " + city : "") + " kostet " + parts.join(", ") + ".";
-    if (s.price_note) answer += " " + s.price_note;
-    faqs.push({ q: "Wie viel kostet Keramik bemalen bei " + name + "?", a: answer });
-  }
-  if (s.pickup_time && s.pickup_time.trim()) {
-    faqs.push({
-      q: "Wie lange dauert es, bis ich das gebrannte Stück bei " + name + " abholen kann?",
-      a:
-        "Nach dem Brennen ist das bemalte Stück bei " +
-        name +
-        " normalerweise nach " +
-        s.pickup_time +
-        " abholbereit.",
-    });
-  }
-  const tags = (s.tags || "").split(",").map((t) => t.trim());
-  if (
-    tags.includes("walk-in") ||
-    tags.includes("reservation-empfohlen") ||
-    tags.includes("reservation-only")
-  ) {
-    let answer;
-    if (tags.includes("walk-in") && !tags.includes("reservation-empfohlen")) {
-      answer = "Spontanes Vorbeikommen ist möglich, keine Reservation nötig.";
-    } else if (tags.includes("reservation-empfohlen")) {
-      answer =
-        "Spontanes Vorbeikommen ist möglich, eine Reservation wird aber empfohlen, besonders an Wochenenden/zu Stosszeiten.";
-    } else {
-      answer = "Eine Reservation ist notwendig, spontanes Vorbeikommen ist hier nicht vorgesehen.";
-    }
-    faqs.push({ q: "Muss ich bei " + name + " reservieren, um Keramik zu bemalen?", a: answer });
-  }
-  if (tags.includes("kids-friendly")) {
-    faqs.push({
-      q: "Ist " + name + " für Kinder geeignet?",
-      a:
-        name +
-        " ist für Kinder geeignet" +
-        (tags.includes("birthday-parties")
-          ? " und bietet auch Kindergeburtstage mit Keramik bemalen an."
-          : " zum Keramik bemalen."),
-    });
-  }
-  if (s.special_events && s.special_events.trim()) {
-    faqs.push({ q: "Welche besonderen Events bietet " + name + " an?", a: s.special_events });
-  }
-  return faqs;
-}
-
-function getCustomFaq(s) {
-  try {
-    return JSON.parse(s.custom_faq || "[]");
-  } catch (e) {
-    return [];
-  }
 }
 
 // price_mug/price_plate sind manchmal selbst Bereiche (z.B. "20-46" statt "35"),
@@ -411,21 +338,22 @@ async function buildStudios(country) {
       return Object.assign({}, s, {
         country: c,
         currency: s.currency || cfg.currency,
-        pagePath: `${cfg.path}/studio/${s.slug}/`,
         countryConfig: cfg,
       });
     })
     .filter((s) => s.country === country);
 
+  // Seite, auf der das Atelier als volle Karte steht (Stadt- oder Regionsseite).
+  const placeOf = assignPlaces(country, studios, (byIso(country) || COUNTRIES.ch).path);
+
   return Promise.all(studios.map(async (s) => {
+    const place = placeOf.get(s.slug);
+    // Eigene Atelierseiten gibt es nicht mehr: das Atelier steht als Karte (id=slug) auf seiner Stadt-/Regionsseite.
+    s.pagePath = `${place.path}#${s.slug}`;
     const tags = (s.tags || "")
       .split(",")
       .map((t) => t.trim())
       .filter(Boolean);
-
-    const autoFaqs = generateAutoFAQ(s);
-    const customFaqs = getCustomFaq(s);
-    const faqs = autoFaqs.concat(customFaqs.filter((f) => f.q && f.a));
 
     const cityName = s.city || "";
     const cSlug = citySlug(cityName);
@@ -473,6 +401,10 @@ async function buildStudios(country) {
     const instagramUrl = instagramHandle ? `https://www.instagram.com/${instagramHandle}/` : null;
 
     return Object.assign({}, s, {
+      placeKind: place.kind,
+      placeSlug: place.slug,
+      placeName: place.name,
+      placePath: place.path,
       instagramHandle,
       instagramUrl,
       tagsArray: tags,
@@ -489,7 +421,6 @@ async function buildStudios(country) {
       priceAtAGlance,
       priceIncludes,
       glance: buildGlance(s, tags, priceAtAGlance, priceRangeText),
-      faqs,
       citySlug: cSlug,
       targetCityName: cityName,
       targetCitySlug: cSlug,

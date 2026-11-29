@@ -8,7 +8,7 @@
   permalink: (data) => `${data.country.path}/alle-staedte/`,
   eleventyComputed: {
     description: (data) => `Alle Orte im Verzeichnis für Keramik bemalen ${data.country.nameIn}, mit Anzahl gelisteter Ateliers und Übersichtskarte.`,
-    sortedCities: (data) => [...(data.cities || [])].sort((a, b) => b.count - a.count),
+    sortedCities: (data) => [...(data.places || [])].sort((a, b) => (a.kind === b.kind ? b.count - a.count : a.kind === "city" ? -1 : 1)),
     mapStudios: (data) => (data.studios || []).filter((s) => s.lat && s.lng),
     mapStudiosForJs: (data) =>
       (data.studios || [])
@@ -40,18 +40,11 @@
 
   <ul class="all-cities-grid">
     {% for c in sortedCities %}
-    <li id="city-card-{{ c.slug }}" class="{% if c.count == 0 %}city-card-empty{% endif %}">
-      {% if c.count > 0 %}
-      <a href="{{ country.path }}/staedte/{{ c.slug }}/">
+    <li id="city-card-{{ c.slug }}">
+      <a href="{{ c.path }}">
         <span>{{ c.name }}</span>
-        <span class="count">{{ c.count }} {{ pluralize(c.count, "Atelier", "Ateliers") }}</span>
+        <span class="count">{{ c.count }} {{ pluralize(c.count, "Atelier", "Ateliers") }}{% if c.kind == "region" %} · Region{% endif %}</span>
       </a>
-      {% else %}
-      <div class="city-card-empty-inner">
-        <span>{{ c.name }}</span>
-        <a class="count zero" href="{{ country.path }}/studio-eintragen/">Noch kein Atelier – jetzt eintragen</a>
-      </div>
-      {% endif %}
     </li>
     {% endfor %}
   </ul>

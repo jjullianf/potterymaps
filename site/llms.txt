@@ -7,11 +7,10 @@
 - [Deutschland: alle Städte](https://www.potterymaps.com/de/alle-staedte/): Übersicht aller deutschen Städte mit Ateliers
 - [Schweiz: Karte](https://www.potterymaps.com/ch/karte/)
 - [Deutschland: Karte](https://www.potterymaps.com/de/karte/)
-- [Events planen](https://www.potterymaps.com/ch/events/): Kindergeburtstag, Junggesellinnenabschied und Teamevents mit Keramik bemalen
 
 ## Seitenaufbau
-- Stadtseiten (`/ch/staedte/<stadt>/`, `/de/staedte/<stadt>/`): Anzahl Ateliers, Preisspanne und Median der Einstiegspreise, Vergleichstabelle, häufige Fragen
-- Atelierseiten (`/ch/studio/<atelier>/`, `/de/studio/<atelier>/`): Preise, Öffnungszeiten, Reservierung, Abholzeit, Kontakt, Karte
+- Stadtseiten (`/ch/staedte/<stadt>/`, `/de/staedte/<stadt>/`): alle Ateliers der Stadt mit Preisen, Öffnungszeiten, Reservierung, Abholzeit, Kontakt und Karte, dazu Preisspanne, Vergleichstabelle, häufige Fragen
+- Regionsseiten (`/ch/regionen/<region>/`, `/de/bundeslaender/<bundesland>/`): Ateliers aus kleineren Orten einer Region, gleiche Angaben wie auf den Stadtseiten
 
 ## Hinweise
 - Preise und Zeiten können sich ändern. Alle Angaben ohne Gewähr, bitte beim Atelier prüfen.

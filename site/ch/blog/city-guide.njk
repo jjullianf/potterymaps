@@ -41,7 +41,7 @@
     <tbody>
       {% for s in g.studios %}
       <tr>
-        <td><a href="/ch/studio/{{ s.slug }}/" target="_blank" rel="noopener">{{ s.shortName }}</a></td>
+        <td><a href="{{ s.pagePath }}" target="_blank" rel="noopener">{{ s.shortName }}</a></td>
         <td>{% if s.priceFrom %}CHF {{ s.priceFrom }}{% else %}–{% endif %}</td>
         <td>{{ s.reservationLabel }}</td>
         <td>{{ s.suitable }}</td>
@@ -54,7 +54,7 @@
 <h2>Keramik bemalen in {{ g.name }}: Atelier für Atelier</h2>
 {% for s in g.studios %}
 <h3>{{ s.shortName }}</h3>
-<p>{{ s.blurb }} <a href="/ch/studio/{{ s.slug }}/" target="_blank" rel="noopener">Zum Atelier-Profil &rarr;</a></p>
+<p>{{ s.blurb }} <a href="{{ s.pagePath }}" target="_blank" rel="noopener">Zum Atelier &rarr;</a></p>
 {% endfor %}
 {% else %}
 <p>Aktuell ist in {{ g.name }} kein Atelier gelistet.</p>
@@ -65,7 +65,7 @@
 <p>Wer beim Bemalen etwas trinken oder essen möchte, findet in {{ g.name }} {{ "ein Keramik-Café" if g.cafes.length == 1 else g.cafes.length + " Keramik-Cafés" }}:</p>
 <ul class="blog-studio-list">
   {% for c in g.cafes %}
-  <li><a href="/ch/studio/{{ c.slug }}/" target="_blank" rel="noopener">{{ c.shortName }}</a>{% if c.priceFrom %}, ab CHF {{ c.priceFrom }}{% endif %}</li>
+  <li><a href="{{ c.pagePath }}" target="_blank" rel="noopener">{{ c.shortName }}</a>{% if c.priceFrom %}, ab CHF {{ c.priceFrom }}{% endif %}</li>
   {% endfor %}
 </ul>
 {% endif %}
@@ -75,7 +75,7 @@
 <p>Auch in der Nähe von {{ g.name }} (bis ca. {{ g.radiusKm }} km) gibt es Ateliers, zum Beispiel in {% for c in g.nearbyNames %}{{ c }}{% if not loop.last %}{% if loop.revindex == 2 %} und {% else %}, {% endif %}{% endif %}{% endfor %}:</p>
 <ul class="blog-studio-list">
   {% for s in g.nearby %}
-  <li><a href="/ch/studio/{{ s.slug }}/" target="_blank" rel="noopener">{{ s.shortName }}</a> ({{ s.city }}, ca. {{ s.km }} km){% if s.priceFrom %}, ab CHF {{ s.priceFrom }}{% endif %}</li>
+  <li><a href="{{ s.pagePath }}" target="_blank" rel="noopener">{{ s.shortName }}</a> ({{ s.city }}, ca. {{ s.km }} km){% if s.priceFrom %}, ab CHF {{ s.priceFrom }}{% endif %}</li>
   {% endfor %}
 </ul>
 {% endif %}

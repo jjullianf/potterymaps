@@ -10,22 +10,24 @@
 
   function pageType() {
     var p = location.pathname;
-    if (/\/studio\/[^\/]+/.test(p)) return "studio";
     if (/\/staedte\/[^\/]+/.test(p)) return "stadt";
-    if (/\/studios-nahe\/[^\/]+/.test(p)) return "studios-nahe";
+    if (/\/(regionen|bundeslaender)\/[^\/]+/.test(p)) return "region";
     if (/\/karte\/?$/.test(p)) return "karte";
     if (/\/events\/?$/.test(p)) return "events";
     if (/^\/(ch|de)?\/?$/.test(p)) return "start";
     return "andere";
   }
 
+  // Atelier-Slug aus einem Link auf eine Stadt-/Regionsseite mit Anker (<Seite>#<slug>)
   function slugOf(href) {
-    var m = (href || "").match(/\/studio\/([^\/?#]+)/);
+    var m = (href || "").match(/\/(?:staedte|regionen|bundeslaender)\/[^\/#?]+\/?#([^\/?#]+)/);
     return m ? m[1] : "";
   }
 
+  // Atelier, in dessen Karte der Klick passiert ist (Stadt-/Regionsseiten)
+  var currentCard = null;
   function currentStudio() {
-    return slugOf(location.pathname);
+    return currentCard && currentCard.id ? currentCard.id : "";
   }
 
   document.addEventListener("click", function (e) {
@@ -48,6 +50,7 @@
     var a = t.closest("a[href]");
     if (!a) return;
     var href = a.getAttribute("href") || "";
+    currentCard = a.closest(".place-card");
 
     // Kontaktdaten auf der Studioseite
     if (/^tel:/i.test(href)) {
@@ -60,8 +63,8 @@
       track("kontakt_klick", { art: "route", studio: currentStudio() });
     } else if (/\/studio-eintragen\/\?studio=/.test(href)) {
       track("fehler_melden_klick", { studio: currentStudio() });
-    } else if (/\/studio\/[^\/]+/.test(href) && !/\/studio\/[^\/]+/.test(location.pathname) && !a.closest(".site-header")) {
-      // Klick von einer Liste oder Karte zur Studioseite
+    } else if (slugOf(href) && !currentCard && !a.closest(".site-header")) {
+      // Klick von einer Liste oder Karte zum Atelier auf seiner Stadt-/Regionsseite
       track("studio_oeffnen", { studio: slugOf(href), von: pageType() });
     } else if (a.closest("#city-suggestions")) {
       track("stadt_suche", { aktion: "vorschlag", ziel: href.replace(/\/$/, "").split("/").pop() });
@@ -76,11 +79,11 @@
     });
   }
 
-  // Formulare (Atelier eintragen, Event anfragen): nur dass abgeschickt wurde
+  // Formulare (Atelier eintragen): nur dass abgeschickt wurde
   document.addEventListener("submit", function (e) {
     var f = e.target;
     if (!f || f.id === "city-search-form") return;
-    var name = f.id === "studio-form" ? "studio-eintragen" : f.id === "anfrage-form" ? "event-anfrage" : f.id || "formular";
+    var name = f.id === "studio-form" ? "studio-eintragen" : f.id || "formular";
     track("formular_abgeschickt", { formular: name });
   });
 
