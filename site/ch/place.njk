@@ -41,7 +41,7 @@
   <section class="city-facts">
     <h2>Keramik bemalen {{ p.inName }} auf einen Blick</h2>
     <ul class="fact-tiles">
-      {% for f in p.insights.tiles %}<li class="fact-tile{% if f.hi %} fact-tile-hi{% endif %}"><span class="fact-tile-k">{{ f.k }}</span><strong class="fact-tile-v">{{ f.v }}</strong>{% if f.s %}<span class="fact-tile-s">{{ f.s }}</span>{% endif %}</li>{% endfor %}
+      {% for f in p.insights.tiles %}<li class="fact-tile{% if f.hi %} fact-tile-hi{% endif %}{% if f.minor %} fact-tile-minor{% endif %}"><span class="fact-tile-k">{{ f.k }}</span><strong class="fact-tile-v">{{ f.v }}</strong>{% if f.s %}<span class="fact-tile-s">{{ f.s }}</span>{% endif %}</li>{% endfor %}
     </ul>
   </section>
 
@@ -104,7 +104,8 @@
 
   {% if p.insights.table.length > 1 %}
   <section class="city-compare">
-    <h2>Ateliers {{ p.inName }} im Vergleich</h2>
+    <details class="m-collapse" open>
+    <summary><h2>Ateliers {{ p.inName }} im Vergleich</h2></summary>
     <div class="city-compare-scroll">
       <table>
         <thead><tr><th>Atelier</th><th>Preis</th><th>Termin</th><th>Kinder</th><th>Gruppen</th></tr></thead>
@@ -116,24 +117,29 @@
       </table>
     </div>
     <p class="city-compare-note">Angaben laut Websites der Ateliers. Preise und Zeiten können sich ändern, bitte vor dem Besuch kurz prüfen.</p>
+    </details>
   </section>
   {% endif %}
 
   {% if p.insights.faqs.length %}
   <section class="city-faq">
-    <h2>Häufige Fragen zu Keramik bemalen {{ p.inName }}</h2>
+    <details class="m-collapse" open>
+    <summary><h2>Häufige Fragen zu Keramik bemalen {{ p.inName }}</h2></summary>
     {% for f in p.insights.faqs %}
     <div class="faq-item">
       <h3 class="faq-q">{{ f.q }}</h3>
       <p>{{ f.a }}</p>
     </div>
     {% endfor %}
+    </details>
   </section>
   {% endif %}
 
   <section class="city-english" lang="en">
-    <h2>Pottery painting in {{ p.nameEn }}</h2>
+    <details class="m-collapse" open>
+    <summary><h2>Pottery painting in {{ p.nameEn }}</h2></summary>
     <p>{{ p.insights.englishBlock }}</p>
+    </details>
   </section>
 
   {% if p.region %}
@@ -196,6 +202,14 @@
 </script>
 {% endif %}
 
+<script>
+  // Mobil: lange Abschnitte (Vergleich, FAQ, Englisch) eingeklappt starten, Inhalt bleibt im HTML.
+  (function () {
+    if (window.matchMedia && window.matchMedia("(max-width: 640px)").matches) {
+      Array.prototype.forEach.call(document.querySelectorAll("details.m-collapse"), function (d) { d.open = false; });
+    }
+  })();
+</script>
 <script>
   (function () {
     var box = document.getElementById("place-filter");

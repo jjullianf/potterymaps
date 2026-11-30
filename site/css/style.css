@@ -1401,3 +1401,58 @@ h1, h2 { font-family: var(--font-display); font-weight: 600; color: var(--color-
 .place-filter-empty { padding: 1rem; background: var(--color-card); border: 1px solid var(--color-border); border-radius: 12px; }
 .place-filter-reset { font: inherit; background: none; border: 0; padding: 0; color: var(--color-accent); text-decoration: underline; cursor: pointer; }
 .place-card[hidden] { display: none; }
+
+/* Einklappbare Abschnitte: am Desktop wie normale Ueberschrift, mobil zugeklappt */
+.m-collapse > summary { list-style: none; cursor: pointer; }
+.m-collapse > summary::-webkit-details-marker { display: none; }
+.m-collapse > summary h2 { display: inline; }
+@media (min-width: 641px) { .m-collapse > summary { cursor: default; pointer-events: none; } }
+@media (max-width: 640px) {
+  .m-collapse > summary { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; min-height: 48px; padding: 0.4rem 0; border-bottom: 1px solid var(--color-border); }
+  .m-collapse > summary h2 { font-size: 1.1rem; margin: 0; }
+  .m-collapse > summary::after { content: "+"; font-size: 1.5rem; line-height: 1; color: var(--color-accent); flex: none; }
+  .m-collapse[open] > summary::after { content: "\2212"; }
+  .m-collapse[open] > summary { margin-bottom: 0.8rem; }
+}
+
+/* Mobile-Optimierung der Stadt-/Regionsseiten (UX: weniger Scrollen, Touch-Ziele >= 44px, Inhalte stufenweise) */
+@media (max-width: 640px) {
+  .city-facts, .city-compare, .city-faq { margin: 1.2rem 0; }
+  .city-facts h2 { font-size: 1.15rem; margin-bottom: 0.4rem; }
+  .fact-tiles { grid-template-columns: 1fr 1fr; gap: 0.5rem; margin-top: 0.5rem; }
+  .fact-tile { padding: 0.5rem 0.65rem; border-radius: 10px; }
+  .fact-tile-k { font-size: 0.66rem; letter-spacing: 0.03em; }
+  .fact-tile-v { font-size: 1.05rem; }
+  .fact-tile-s { font-size: 0.74rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .fact-tile-hi { grid-column: 1 / -1; display: grid; grid-template-columns: auto 1fr; align-items: baseline; column-gap: 0.7rem; }
+  .fact-tile-hi .fact-tile-k { grid-column: 1 / -1; }
+  .fact-tile-hi .fact-tile-v { font-size: 1.3rem; }
+  .fact-tile-minor { display: none; }
+  .city-price-answer, .city-english { margin: 1.2rem 0; padding: 0.8rem 0.9rem; }
+  .city-price-answer p { font-size: 0.95rem; }
+
+  /* Filter: Sortierung und Ort kompakt, Chips in einer scrollbaren Reihe */
+  .place-filter { padding: 0.7rem; margin: 0.6rem 0 1rem; }
+  .place-filter-row { gap: 0.5rem; margin-bottom: 0.5rem; }
+  .place-filter-field { flex: 1 1 8rem; }
+  .place-filter-field select { min-width: 0; width: 100%; min-height: 44px; }
+  .place-filter-chips { flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; margin: 0 -0.7rem; padding: 0 0.7rem 0.2rem; }
+  .place-filter-chips::-webkit-scrollbar { display: none; }
+  .place-chip { flex: none; min-height: 44px; white-space: nowrap; }
+
+  /* Atelier-Karten: kompakter */
+  .place-cards { gap: 0.8rem; }
+  .place-card { padding: 0.7rem; border-radius: 14px; }
+  .place-card-top { margin-bottom: 0.5rem; gap: 0.7rem; }
+  .place-card-head .tags .tag:nth-child(n+3) { display: none; }
+  .place-card-facts { grid-template-columns: 1fr 1fr; gap: 0.4rem; }
+  .place-card-facts .fact { padding: 0.45rem 0.6rem; }
+  .place-card-facts .fact-price, .place-card-facts .fact-price .fact-v { grid-column: auto; }
+  .place-card-facts .fact-price .fact-v { font-size: 1.15rem; }
+  .place-card-facts .fact-v { font-size: 0.92rem; }
+  .place-card-facts .fact-s { display: none; }
+  .place-card-desc { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 0.92rem; }
+  .place-card-more > summary { min-height: 44px; display: flex; align-items: center; }
+  .city-compare table { font-size: 0.85rem; }
+  .town-chip { min-height: 44px; display: inline-flex; align-items: center; }
+}

@@ -120,9 +120,9 @@ function buildCityInsights(city, otherCities) {
   if (walkin.length) tiles.push({ k: "Ohne Termin", v: `${walkin.length} von ${n}`, s: "Walk-in möglich", hi: false });
   if (only.length) tiles.push({ k: "Nur mit Reservierung", v: `${only.length} von ${n}`, s: "", hi: false });
   if (birthday.length) tiles.push({ k: "Kindergeburtstage", v: `${birthday.length} von ${n}`, s: "", hi: false });
-  if (hen.length) tiles.push({ k: "Junggesellinnenabschiede", v: `${hen.length} von ${n}`, s: "", hi: false });
-  if (corp.length) tiles.push({ k: "Firmenevents", v: `${corp.length} von ${n}`, s: "", hi: false });
-  if (sunday.length) tiles.push({ k: "Sonntags geöffnet", v: `${sunday.length} von ${n}`, s: "", hi: false });
+  if (hen.length) tiles.push({ k: "Junggesellinnenabschiede", v: `${hen.length} von ${n}`, s: "", hi: false, minor: true });
+  if (corp.length) tiles.push({ k: "Firmenevents", v: `${corp.length} von ${n}`, s: "", hi: false, minor: true });
+  if (sunday.length) tiles.push({ k: "Sonntags geöffnet", v: `${sunday.length} von ${n}`, s: "", hi: false, minor: true });
 
   // Vergleichstabelle
   const table = list.map((s) => ({
