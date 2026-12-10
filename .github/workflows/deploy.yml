@@ -4,6 +4,10 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  # Vier Builds pro Tag (06:10, 09:10, 13:10, 16:10 UTC), damit Ateliers mit "publish_from"
+  # zum Stichtag und zur Uhrzeit online gehen (Verzoegerung durch GitHub moeglich).
+  schedule:
+    - cron: "10 6,9,13,16 * * *"
 
 permissions:
   contents: read

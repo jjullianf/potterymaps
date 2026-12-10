@@ -1456,3 +1456,9 @@ h1, h2 { font-family: var(--font-display); font-weight: 600; color: var(--color-
   .city-compare table { font-size: 0.85rem; }
   .town-chip { min-height: 44px; display: inline-flex; align-items: center; }
 }
+
+/* Kompakte Atelier-Zeile auf Regionsseiten (Atelier hat eine eigene Stadtseite) */
+.place-card-compact { padding: 0.75rem 1rem; }
+.place-card-compact .place-card-name { margin: 0 0 0.15rem; font-size: 1.05rem; }
+.place-card-compact .place-card-address { margin: 0 0 0.35rem; }
+.place-card-compact-link { margin: 0; font-size: 0.9rem; }

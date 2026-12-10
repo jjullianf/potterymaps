@@ -1,5 +1,13 @@
 {# Volle Atelier-Karte auf Stadt-/Regionsseiten. id="<slug>" ist das Sprungziel der Weiterleitungen. #}
 {% macro placeCard(s, showCity) %}
+{% set dataAttrs %}data-price="{{ s.price_from | float }}" data-city="{{ s.city }}"{% if "walk-in" in s.tagsArray %} data-walkin="1"{% endif %}{% if "kids-friendly" in s.tagsArray %} data-kids="1"{% endif %}{% if "birthday-parties" in s.tagsArray %} data-birthday="1"{% endif %}{% if "hen-party" in s.tagsArray %} data-hen="1"{% endif %}{% if "corporate-events" in s.tagsArray %} data-corp="1"{% endif %}{% if "pottery-wheel" in s.tagsArray %} data-wheel="1"{% endif %}{% if s.isCafe %} data-cafe="1"{% endif %}{% if s.opensSunday %} data-sunday="1"{% endif %}{% endset %}
+{% if s.compact %}
+<li class="place-card place-card-compact" {{ dataAttrs | safe }}>
+  <h3 class="place-card-name"><a href="{{ s.pagePath }}">{{ s.name }}</a></h3>
+  <p class="place-card-address"><i class="ti ti-map-pin"></i> {{ s.city }}{% if s.glance.price %} · {{ s.glance.price.value }}{% endif %}{% if s.glance.termin %} · {{ s.glance.termin.value }}{% endif %}</p>
+  <p class="place-card-compact-link"><a href="{{ s.pagePath }}">Alle Infos zu diesem Atelier in {{ s.city }} &rarr;</a></p>
+</li>
+{% else %}
 <li class="place-card" id="{{ s.slug }}" data-price="{{ s.price_from | float }}" data-city="{{ s.city }}"{% if "walk-in" in s.tagsArray %} data-walkin="1"{% endif %}{% if "kids-friendly" in s.tagsArray %} data-kids="1"{% endif %}{% if "birthday-parties" in s.tagsArray %} data-birthday="1"{% endif %}{% if "hen-party" in s.tagsArray %} data-hen="1"{% endif %}{% if "corporate-events" in s.tagsArray %} data-corp="1"{% endif %}{% if "pottery-wheel" in s.tagsArray %} data-wheel="1"{% endif %}{% if s.isCafe %} data-cafe="1"{% endif %}{% if s.opensSunday %} data-sunday="1"{% endif %}>
   <div class="place-card-top">
     {% if s.image %}{{ s.cardThumbHtml | safe }}{% endif %}
@@ -56,4 +64,5 @@
     {% if s.website %}<a class="glance-btn studio-website-link" href="{{ s.website | withUtm }}" rel="nofollow noopener" target="_blank" data-studio-slug="{{ s.slug }}" data-studio-name="{{ s.name | e }}"><i class="ti ti-world"></i>Website</a>{% endif %}
   </div>
 </li>
+{% endif %}
 {% endmacro %}

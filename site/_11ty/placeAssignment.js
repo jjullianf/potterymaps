@@ -10,7 +10,8 @@ function regionFor(iso, code) {
 
 // Name der Stadt, zu der ein Atelier gezaehlt wird (Alias und Stadtstaaten beruecksichtigt).
 function cityKeyFor(iso, s) {
-  if (iso === "DE" && cfg.CITY_STATES[s.region]) return cfg.CITY_STATES[s.region];
+  const states = cfg.CITY_STATES_BY_ISO[iso] || {};
+  if (states[s.region]) return states[s.region];
   const alias = cfg.CITY_ALIAS[iso] || {};
   return alias[s.city] || s.city;
 }
@@ -27,7 +28,8 @@ function assignPlaces(iso, rawStudios, countryPath) {
   const out = new Map();
   rawStudios.forEach((s) => {
     const key = cityKeyFor(iso, s);
-    if (counts[key] >= cfg.CITY_THRESHOLD[iso]) {
+    const min = ((cfg.CITY_MIN[iso] || {})[key]) || cfg.CITY_THRESHOLD[iso];
+    if (counts[key] >= min) {
       const slug = citySlug(key);
       out.set(s.slug, { kind: "city", slug, name: key, path: `${countryPath}/staedte/${slug}/` });
       return;

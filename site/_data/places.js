@@ -36,18 +36,32 @@ async function loadPlaces(iso) {
     byPath.get(s.placePath).push(s);
   });
 
+  // Laender mit "Region zeigt alles" (Oesterreich): Regionsseite fuer jede Region mit Ateliers.
+  // Ateliers, die auf einer Stadtseite stehen, erscheinen hier als kompakte Zeile (compact).
+  if (cfg.REGION_SHOWS_ALL[COUNTRY.iso]) {
+    const citySlugs = new Set(studios.filter((s) => s.placeKind === "city").map((s) => s.placeSlug));
+    regionDefs.forEach((def) => {
+      if (citySlugs.has(def.slug)) return; // z. B. Wien: die Stadtseite deckt das Bundesland ab
+      const inRegion = studios.filter((s) => def.codes.includes(String(s.region || "").toUpperCase()));
+      if (!inRegion.length) return;
+      const path = `${COUNTRY.path}/${cfg.REGION_SEGMENT[COUNTRY.iso]}/${def.slug}/`;
+      byPath.set(path, inRegion.map((s) => (s.placePath === path ? s : Object.assign({}, s, { compact: true }))));
+      byPath.get(path).regionDef = def; // Kopfdaten der Regionsseite (siehe unten)
+    });
+  }
+
   const base = [];
   byPath.forEach((list, placePath) => {
     const first = list[0];
     const direct = list.slice().sort(compareStudiosForListing);
-    const isCity = first.placeKind === "city";
-    const def = isCity ? null : regionDefs.find((r) => r.slug === first.placeSlug);
-    const name = first.placeName;
+    const isCity = !list.regionDef && first.placeKind === "city";
+    const def = isCity ? null : list.regionDef || regionDefs.find((r) => r.slug === first.placeSlug);
+    const name = isCity ? first.placeName : def.name;
     const { lat, lng } = centerOf(COUNTRY.iso, name, direct);
-    const intro = placeIntros[`${COUNTRY.code}/${first.placeSlug}`] || "";
+    const intro = placeIntros[`${COUNTRY.code}/${isCity ? first.placeSlug : def.slug}`] || "";
     base.push({
-      kind: first.placeKind,
-      slug: first.placeSlug,
+      kind: isCity ? "city" : "region",
+      slug: isCity ? first.placeSlug : def.slug,
       name,
       inName: isCity ? `in ${name}` : def.inName,
       nameEn: isCity ? name : def.nameEn,
@@ -64,7 +78,7 @@ async function loadPlaces(iso) {
       // Einstiegstext, solange (v.a. in Deutschland) noch kein eigener Text geschrieben ist.
       fallbackLead: cityLeads[name] || "",
       // Schweiz: sofort indexierbar. Deutschland: erst mit eigenem Einleitungstext.
-      noindex: COUNTRY.iso === "DE" && intro.trim().length === 0,
+      noindex: COUNTRY.iso !== "CH" && intro.trim().length === 0,
     });
   });
 
@@ -105,7 +119,7 @@ async function loadPlaces(iso) {
             "@type": "ItemList",
             itemListElement: p.direct.map((s, i) => {
               const price = Number(s.price_from);
-              const url = `${pageUrl}#${s.slug}`;
+              const url = s.compact ? `${site.url}${s.pagePath}` : `${pageUrl}#${s.slug}`;
               const item = {
                 "@type": "LocalBusiness",
                 name: s.name,

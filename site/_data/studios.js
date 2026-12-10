@@ -2,13 +2,14 @@ const fs = require("fs");
 const path = require("path");
 const citySlug = require("./citySlug.js");
 const { COUNTRIES, byIso } = require("../_11ty/countries.js");
+const { isPublished } = require("../_11ty/publish.js");
 const neighborMap = require("./neighborMap.js");
 const targetCities = require("./targetCities.js");
 const studioImage = require("../_11ty/studioImage.js");
 const { getImageList } = require("../_11ty/studioImages.js");
 const { assignPlaces } = require("../_11ty/placeAssignment.js");
 
-const STUDIOS_JSON_PATH = path.join(
+const STUDIOS_JSON_PATH = process.env.POTTERYMAPS_STUDIOS_JSON || path.join(
   __dirname,
   "..",
   "..",
@@ -69,7 +70,7 @@ function computePriceRangeText(s) {
   // statt mit "CHF ... Ateliergebühr" zu verfaelschen.
   // Nur echte Gebuehren mit Betrag anzeigen, keine reinen Dauer-/Hinweistexte
   // ("ca. 2 Stunden"); bei mehreren Teilen mit " · " nur den ersten (den Betrag).
-  if (s.country !== "DE") return fee || null;
+  if (s.country === "CH") return fee || null;
   // Deutschland: nur ein Mindestumsatz ist ein Preis auf einen Blick, reine
   // Studiogebuehren (Pauschale, Malgebuehr, Anmeldegebuehr) nicht. Gruppen- und
   // Eventbetraege ("ab 5 Personen", "Kindergeburtstag") ebenfalls nicht.
@@ -341,7 +342,8 @@ async function buildStudios(country) {
         countryConfig: cfg,
       });
     })
-    .filter((s) => s.country === country);
+    .filter((s) => s.country === country)
+    .filter(isPublished);
 
   // Seite, auf der das Atelier als volle Karte steht (Stadt- oder Regionsseite).
   const placeOf = assignPlaces(country, studios, (byIso(country) || COUNTRIES.ch).path);

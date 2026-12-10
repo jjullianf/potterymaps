@@ -35,7 +35,7 @@ function compareByCompleteness(a, b) {
 // Deutsche Ateliers: vollstaendigere Eintraege zuerst (auch in den Stadtlisten).
 // Schweizer Ateliers behalten die bisherige Reihenfolge.
 function compareStudiosForListing(a, b) {
-  if (a.country === "DE" && b.country === "DE") return compareByCompleteness(a, b);
+  if (a.country !== "CH" && a.country === b.country) return compareByCompleteness(a, b);
   return compareBasic(a, b);
 }
 

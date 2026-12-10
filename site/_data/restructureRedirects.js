@@ -33,6 +33,7 @@ module.exports = async function () {
   };
 
   for (const c of enabledCountries()) {
+    if (c.legacyUrls === false) continue;
     const studios = await studiosFn.forCountry(c.iso);
     const places = await placesFn.forCountry(c.iso);
     const cityPlaceSlugs = new Set(places.filter((p) => p.kind === "city").map((p) => p.slug));

@@ -7,7 +7,7 @@
     data: "countries",
     size: 1,
     alias: "country",
-    before: (items) => items.filter((c) => c.code === "de"),
+    before: (items) => items.filter((c) => c.code === "de" || c.code === "at"),
   },
   permalink: (data) => `${data.country.path}/datenschutz/`,
 }
@@ -40,5 +40,5 @@
 
   <h2>Deine Rechte</h2>
   <p>Du hast nach der DSGVO das Recht auf Auskunft (Art. 15), Berichtigung (Art. 16), Löschung (Art. 17), Einschränkung der Verarbeitung (Art. 18), Datenübertragbarkeit (Art. 20) sowie Widerspruch (Art. 21) gegen die Verarbeitung deiner Daten. Wende dich dazu an die im <a href="/de/impressum/">Impressum</a> genannte Adresse.</p>
-  <p>Ausserdem hast du das Recht, dich bei einer Datenschutz-Aufsichtsbehörde zu beschweren. Du kannst dich an die Aufsichtsbehörde deines gewöhnlichen Aufenthaltsorts wenden, in Deutschland zum Beispiel an die Datenschutzbehörde deines Bundeslandes. Für den in der Schweiz ansässigen Verantwortlichen ist zudem der Eidgenössische Datenschutz- und Öffentlichkeitsbeauftragte (EDÖB) zuständig.</p>
+  <p>Ausserdem hast du das Recht, dich bei einer Datenschutz-Aufsichtsbehörde zu beschweren. Du kannst dich an die Aufsichtsbehörde deines gewöhnlichen Aufenthaltsorts wenden, {% if country.code == "at" %}in Österreich zum Beispiel an die Datenschutzbehörde (dsb.gv.at){% else %}in Deutschland zum Beispiel an die Datenschutzbehörde deines Bundeslandes{% endif %}. Für den in der Schweiz ansässigen Verantwortlichen ist zudem der Eidgenössische Datenschutz- und Öffentlichkeitsbeauftragte (EDÖB) zuständig.</p>
 </article>

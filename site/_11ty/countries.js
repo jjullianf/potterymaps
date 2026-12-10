@@ -42,6 +42,30 @@ const COUNTRIES = {
     hasBlog: false,
     enabled: true,
   },
+  at: {
+    code: "at",
+    iso: "AT",
+    path: "/at",
+    name: "Österreich",
+    nameIn: "in Österreich",
+    nameInAll: "in ganz Österreich",
+    mapOf: "einer Karte von Österreich",
+    regionsPhrase: "Orten in Österreich",
+    faqPriceLead: ",",
+    faqExampleCities: "",
+    currency: "EUR",
+    mapView: { lat: 47.6, lng: 13.4, zoom: 7 },
+    mapFit: true,
+    richCityPages: true,
+    lang: "de-AT",
+    hreflang: "de-AT",
+    hasBlog: false,
+    legacyUrls: false, // keine alten URLs, daher keine Weiterleitungen
+    // "auto": das Land geht erst online, wenn mindestens autoMin Ateliers veroeffentlicht sind
+    // (siehe publish.js, Feld "publish_from"). Lokal testen mit POTTERYMAPS_COUNTRIES=ch,de,at.
+    enabled: "auto",
+    autoMin: 10,
+  },
 };
 
 // Welche Laender tatsaechlich Seiten erzeugen: "enabled" oben, oder voruebergehend
@@ -52,7 +76,11 @@ function enabledCountries() {
     .split(",")
     .map((s) => s.trim().toLowerCase())
     .filter(Boolean);
-  return Object.values(COUNTRIES).filter((c) => (forced.length ? forced.includes(c.code) : c.enabled));
+  return Object.values(COUNTRIES).filter((c) => {
+    if (forced.length) return forced.includes(c.code);
+    if (c.enabled === "auto") return require("./publish.js").publishedCount(c.iso) >= (c.autoMin || 1);
+    return c.enabled;
+  });
 }
 
 const byIso = (iso) => Object.values(COUNTRIES).find((c) => c.iso === String(iso || "").toUpperCase());

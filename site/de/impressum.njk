@@ -7,7 +7,7 @@
     data: "countries",
     size: 1,
     alias: "country",
-    before: (items) => items.filter((c) => c.code === "de"),
+    before: (items) => items.filter((c) => c.code === "de" || c.code === "at"),
   },
   permalink: (data) => `${data.country.path}/impressum/`,
 }
