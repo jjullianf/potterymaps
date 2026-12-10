@@ -6,13 +6,13 @@
 const CITY_THRESHOLD = { CH: 2, DE: 3, AT: 3 };
 
 // Stadtseiten, die schon mit weniger Ateliers entstehen (Schluessel = Stadtname im Datensatz).
-const CITY_MIN = { AT: { Salzburg: 1 } };
+const CITY_MIN = { AT: { Salzburg: 1, Innsbruck: 2 } };
 
 // Orte, die zu einer anderen Stadt gezaehlt werden (Schlüssel = Ortsname im Datensatz).
 const CITY_ALIAS = {
   CH: { Ostermundigen: "Bern" },
   DE: {},
-  AT: { Elsbethen: "Salzburg" },
+  AT: { Elsbethen: "Salzburg", Anif: "Salzburg" },
 };
 
 // Deutsche Stadtstaaten: Die Stadtseite deckt das ganze Bundesland ab.
