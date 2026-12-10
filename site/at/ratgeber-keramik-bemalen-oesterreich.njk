@@ -1,0 +1,110 @@
+---js
+{
+  layout: "base.njk",
+  title: "Keramik bemalen in Österreich: Preise, Ablauf und Ateliers im Überblick | potterymaps",
+  description: "Was kostet Keramik bemalen in Österreich, wie läuft es ab und wo geht es ohne Termin? Der Ratgeber mit Preisen, Beispielen und Ateliers in Wien, Graz, Salzburg und Innsbruck.",
+  headline: "Keramik bemalen in Österreich: Preise, Ablauf und Ateliers im Überblick",
+  datePublished: "2026-12-10",
+  pagination: {
+    data: "countries",
+    size: 1,
+    alias: "country",
+    before: (items) => items.filter((c) => c.code === "at"),
+  },
+  permalink: (data) => `${data.country.path}/ratgeber/keramik-bemalen-oesterreich/`,
+  faqs: [
+    { q: "Brauche ich Vorkenntnisse, um Keramik zu bemalen?", a: "Nein. In den Ateliers bekommst du eine kurze Einführung, und die meisten Studios stehen Anfängern, Familien und Kindern offen. Wichtig ist nur, dass du dich für das Stück Zeit nimmst." },
+    { q: "Wie lange dauert es, bis ich mein Stück abholen kann?", a: "Das hängt vom Atelier ab. Bei den eingetragenen Ateliers in Österreich liegt die Abholzeit zwischen wenigen Tagen und rund vier Wochen, weil das Stück erst glasiert und gebrannt werden muss." },
+    { q: "Ist das Geschirr spülmaschinenfest und lebensmittelecht?", a: "Das entscheidet das Atelier mit seiner Glasur. Viele Studios nennen ihre Stücke lebensmittelecht, die Angabe steht dann auf der Seite des Ateliers. Frag im Zweifel vor dem Bemalen nach, vor allem bei Tassen und Tellern." },
+    { q: "Kann ich Keramik bemalen ohne Termin?", a: "In einigen Ateliers kannst du spontan vorbeikommen, in vielen ist eine Reservierung empfohlen oder nötig. Auf den Stadtseiten steht bei jedem Atelier, wie du buchen kannst." },
+    { q: "Welche Ateliers eignen sich für Kindergeburtstage?", a: "Viele Studios bieten Kindergeburtstage an, oft mit eigenem Preis pro Kind und einer festen Dauer. Die Angebote stehen bei den einzelnen Ateliers, zum Beispiel in Wien, Graz und Innsbruck." },
+    { q: "Was ist der Unterschied zwischen Keramik bemalen und Töpfern?", a: "Beim Keramik bemalen bekommst du einen fertigen, vorgebrannten Rohling und bemalst ihn. Beim Töpfern formst du das Stück selbst aus Ton. Dieses Verzeichnis führt nur Ateliers, in denen du Rohlinge selbst bemalen kannst." },
+  ],
+  eleventyComputed: {
+    S: (data) => {
+      const out = {};
+      ((data.countryData.at || {}).studios || []).forEach((s) => (out[s.slug] = s));
+      return out;
+    },
+    cityRows: (data) => ((data.countryData.at || {}).places || []).filter((p) => p.kind === "city").map((p) => ({ name: p.name, path: p.path, count: p.count })),
+    jsonLd: (data) => ({
+      "@context": "https://schema.org",
+      "@type": "Article",
+      headline: data.headline,
+      description: data.description,
+      author: { "@type": "Organization", name: "potterymaps" },
+      publisher: { "@type": "Organization", name: "potterymaps", logo: { "@type": "ImageObject", url: `${data.site.url}/images/logo.png` } },
+      datePublished: data.datePublished,
+      dateModified: data.datePublished,
+      mainEntityOfPage: `${data.site.url}${data.page.url}`,
+    }),
+    jsonLdFaq: (data) =>
+      Array.isArray(data.faqs)
+        ? {
+            "@context": "https://schema.org",
+            "@type": "FAQPage",
+            mainEntity: data.faqs.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
+          }
+        : null,
+    jsonLdBreadcrumb: (data) => ({
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Startseite", item: `${data.site.url}/at/` },
+        { "@type": "ListItem", position: 2, name: data.headline, item: `${data.site.url}${data.page.url}` },
+      ],
+    }),
+  },
+}
+---
+{% macro a(s) %}<a href="{{ s.pagePath }}">{{ s.name }}</a>{% endmacro %}
+<article class="static-page blog-article">
+  <p class="breadcrumb"><a href="/at/">Startseite</a> &raquo; {{ headline }}</p>
+  <h1>{{ headline }}</h1>
+
+  <p>Keramik bemalen heißt in Österreich vor allem: Du suchst dir einen fertigen Rohling aus, bemalst ihn und das Atelier glasiert und brennt ihn für dich. Dieser Ratgeber zeigt, wie das abläuft, was es kostet und wo du spontan vorbeikommen kannst. Die Beispiele stammen aus dem potterymaps-Verzeichnis, Stand Dezember 2026.</p>
+
+  <h2>So läuft Keramik bemalen ab</h2>
+  <ol>
+    <li><strong>Rohling wählen.</strong> Du nimmst eine Tasse, einen Teller, eine Schale oder eine Spardose aus dem Sortiment des Ateliers.</li>
+    <li><strong>Bemalen.</strong> Farben, Pinsel, Stempel und Schablonen stellt das Atelier. Rechne mit etwa zwei bis drei Stunden Malzeit.</li>
+    <li><strong>Glasieren und brennen.</strong> Das übernimmt das Studio, du musst dich um nichts kümmern.</li>
+    <li><strong>Abholen.</strong> Dein Stück ist nach wenigen Tagen bis rund vier Wochen fertig, je nach Atelier und Auslastung.</li>
+  </ol>
+
+  <h2>Was kostet Keramik bemalen in Österreich?</h2>
+  <p>Der Preis hängt vom Stück ab, und jedes Atelier rechnet etwas anders. Drei Modelle kommen in Österreich am häufigsten vor.</p>
+  <h3>Fertigpreis pro Stück</h3>
+  <p>Du zahlst nur den Rohling, Farben, Glasur und Brand sind enthalten. So arbeiten zum Beispiel {{ a(S["paint-your-style-wien-2"]) }} (ab 12,90 €), {{ a(S["das-linchen-graz"]) }} (kleine Stücke 8 bis 15 €, Alltagsstücke 16 bis 32 €) und {{ a(S["hand-und-herz-innsbruck"]) }} (9,90 bis 54,90 € je nach Modell). Bei {{ a(S["the-art-hub-wien"]) }} gibt es keine Sitzgebühr, Keramikstücke kosten dort 4,90 bis 73,90 €.</p>
+  <h3>Zeitslot mit Stück</h3>
+  <p>Du buchst zwei Stunden, ein Stück ist im Preis enthalten. {{ a(S["keramikstudio-12-40-graz"]) }} verlangt 30 €, {{ a(S["liebestrunken-salzburg"]) }} 29 bis 49 € je nach Rohkeramik, {{ a(S["sunni-kreativstudio-linz"]) }} 49 € pro Person (Kinder bis 10 Jahre 39 €).</p>
+  <h3>Malzeit und Brand getrennt</h3>
+  <p>Hier zählt die Zeit. Bei {{ a(S["potteria-wien"]) }} kostet das Bemalen bis zu 40 € für zwei Stunden und wird minutengenau abgerechnet, das Brennen kommt mit 14 € pro Stück dazu.</p>
+  <p>Als grobe Orientierung: Die günstigsten Einstiege liegen bei rund 5 bis 15 €, für ein Alltagsstück wie eine Tasse zahlst du meist 15 bis 35 €. Prüfe immer, ob eine Studiogebühr oder ein Mindestumsatz dazukommt, die Details stehen bei jedem Atelier.</p>
+
+  <h2>Ohne Termin oder mit Reservierung?</h2>
+  <p>Spontan vorbeikommen kannst du zum Beispiel bei {{ a(S["the-art-hub-wien"]) }} in Wien oder {{ a(S["madebyyou-baden"]) }} in Baden. {{ a(S["pinto-fino-wien"]) }}, {{ a(S["das-linchen-graz"]) }} und {{ a(S["pennello-innsbruck"]) }} empfehlen eine Reservierung, bei {{ a(S["keramikstudio-12-40-graz"]) }}, {{ a(S["liebestrunken-salzburg"]) }} und {{ a(S["sunni-kreativstudio-linz"]) }} buchst du online einen festen Slot. Gerade am Wochenende und vor Weihnachten sind die beliebten Zeiten schnell vergeben.</p>
+
+  <h2>Mit Kindern, Freunden oder dem Team</h2>
+  <p>Viele Studios sind auf Gruppen eingerichtet. Kindergeburtstage, Junggesellinnenabschiede und Teamevents gibt es zum Beispiel bei {{ a(S["the-art-hub-wien"]) }}, {{ a(S["pinto-fino-wien"]) }}, {{ a(S["hand-und-herz-innsbruck"]) }} und {{ a(S["pennello-innsbruck"]) }}. Bei {{ a(S["hand-und-herz-innsbruck"]) }} sind Kinder ab sechs Jahren willkommen, bei {{ a(S["pennello-innsbruck"]) }} malen Kinder jeden Alters mit einer erwachsenen Begleitung.</p>
+
+  <h2>Ateliers nach Stadt</h2>
+  <ul>
+    {% for c in cityRows %}<li><a href="{{ c.path }}">Keramik bemalen in {{ c.name }}</a> ({{ c.count }} {{ pluralize(c.count, "Atelier", "Ateliers") }})</li>{% endfor %}
+  </ul>
+  <p>Weitere Ateliers in kleineren Orten findest du auf der <a href="/at/alle-staedte/">Übersicht aller Städte und Regionen</a> oder in der <a href="/at/">Suche auf der Startseite</a>.</p>
+
+  <h2>Tipps für deinen Besuch</h2>
+  <ul>
+    <li>Reserviere früh, wenn du am Wochenende oder mit einer Gruppe kommst.</li>
+    <li>Zieh Kleidung an, die Farbe abbekommen darf. Meist lässt sie sich auswaschen, genau steht das bei den Ateliers.</li>
+    <li>Plane die Abholung ein: Bei einigen Ateliers dauert es bis zu vier Wochen.</li>
+    <li>Frag nach Gutscheinen, wenn du das Bemalen verschenken möchtest.</li>
+  </ul>
+
+  <h2>Häufige Fragen</h2>
+  {% for f in faqs %}
+  <h3>{{ f.q }}</h3>
+  <p>{{ f.a }}</p>
+  {% endfor %}
+</article>

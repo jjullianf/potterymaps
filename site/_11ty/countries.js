@@ -20,6 +20,7 @@ const COUNTRIES = {
     lang: "de-CH",
     hreflang: "de-CH",
     hasBlog: true,
+    seoHome: true,
     enabled: true,
   },
   de: {
@@ -40,6 +41,7 @@ const COUNTRIES = {
     lang: "de-DE",
     hreflang: "de-DE",
     hasBlog: false,
+    seoHome: true,
     enabled: true,
   },
   at: {
@@ -60,6 +62,7 @@ const COUNTRIES = {
     lang: "de-AT",
     hreflang: "de-AT",
     hasBlog: false,
+    seoHome: true,
     legacyUrls: false, // keine alten URLs, daher keine Weiterleitungen
     // "auto": das Land geht erst online, wenn mindestens autoMin Ateliers veroeffentlicht sind
     // (siehe publish.js, Feld "publish_from"). Lokal testen mit POTTERYMAPS_COUNTRIES=ch,de,at.

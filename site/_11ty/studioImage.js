@@ -30,7 +30,7 @@ async function studioImage(s, { widths = [640], sizes = "100vw", loading = "lazy
       urlPath: "/images/optimized/",
     });
     const imgAttributes = {
-      alt: s.name,
+      alt: `${s.name}${s.city ? " in " + s.city : ""}: Keramik bemalen`,
       sizes,
       loading,
       decoding: "async",

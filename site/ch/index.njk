@@ -32,11 +32,89 @@
     },
   ],
   eleventyComputed: {
-    title: (data) => `Keramik bemalen ${data.country.name} – Ateliers in deiner Stadt finden | potterymaps`,
-    description: (data) => `Finde Ateliers zum Keramik bemalen ${data.country.nameInAll} – Teller, Ton und Porzellan bemalen, plus gemütliche Keramik-Cafés. Alle Städte im Überblick.`,
+    // Zahlen und Staedte fuer die Startseiten-Texte (nur Laender mit seoHome), alles aus den Atelier-Daten.
+    homeStats: (data) => {
+      const studios = data.studios || [];
+      const places = data.places || [];
+      const cities = places.filter((p) => p.kind === "city");
+      const nums = studios.map((s) => Number(s.price_from)).filter((n) => n > 0).sort((a, b) => a - b);
+      const median = nums.length ? nums[Math.floor(nums.length / 2)] : null;
+      const has = (s, tag) => (s.tagsArray || []).includes(tag);
+      const money = (n) => (data.country.currency === "CHF" ? "CHF " + n : String(n).replace(".", ",") + " €");
+      return {
+        minText: nums.length ? money(nums[0]) : "",
+        medianText: median ? money(median) : "",
+        total: studios.length,
+        cities: cities.map((c) => ({ name: c.name, path: c.path, count: c.count })),
+        topCities: cities.slice(0, 3).map((c) => c.name),
+        min: nums.length ? nums[0] : null,
+        median,
+        walkin: studios.filter((s) => has(s, "walk-in")).length,
+        kids: studios.filter((s) => has(s, "kids-friendly")).length,
+        hen: studios.filter((s) => has(s, "hen-party")).length,
+        corp: studios.filter((s) => has(s, "corporate-events")).length,
+      };
+    },
+    title: (data) => {
+      if (data.country.seoHome && data.homeStats && data.homeStats.topCities && data.homeStats.topCities.length >= 2) {
+        const c = data.homeStats.topCities;
+        return `Keramik bemalen ${data.country.nameIn}: ${c.join(", ")} | potterymaps`;
+      }
+      return `Keramik bemalen ${data.country.name} – Ateliers in deiner Stadt finden | potterymaps`;
+    },
+    description: (data) => {
+      if (data.country.seoHome && data.homeStats && data.homeStats.topCities && data.homeStats.topCities.length >= 2) {
+        const s = data.homeStats;
+        const city = s.topCities.slice(0, -1).join(", ") + " und " + s.topCities[s.topCities.length - 1];
+        return `Keramik bemalen ${data.country.nameIn}: ${s.total} Ateliers in ${city} und mehr. Preise${s.min ? " ab " + s.minText : ""}, Öffnungszeiten, ${data.country.iso === "CH" ? "Reservation" : "Reservierung"} und Gruppenangebote im Vergleich.`;
+      }
+      return `Finde Ateliers zum Keramik bemalen ${data.country.nameInAll} – Teller, Ton und Porzellan bemalen, plus gemütliche Keramik-Cafés. Alle Städte im Überblick.`;
+    },
+    homeH1: (data) => (data.country.seoHome ? `Keramik bemalen ${data.country.nameIn}: Finde dein Atelier` : "Finde dein Atelier zum Keramik bemalen"),
+    // Regionsseiten: Ateliers ausserhalb der grossen Staedte
+    homeRegions: (data) => (data.places || []).filter((p) => p.kind === "region").map((p) => ({ name: p.name, path: p.path, inName: p.inName })),
+    jsonLdItemList: (data) =>
+      data.country.seoHome
+        ? {
+            "@context": "https://schema.org",
+            "@type": "ItemList",
+            name: `Keramik bemalen ${data.country.nameIn}: Städte und Regionen`,
+            itemListElement: (data.places || []).map((p, i) => ({
+              "@type": "ListItem",
+              position: i + 1,
+              name: `Keramik bemalen ${p.kind === "region" ? p.inName : p.name}`,
+              url: `${data.site.url}${p.path}`,
+            })),
+          }
+        : null,
     // homeFaqs enthaelt Platzhalter ({{NAME_IN}} usw.), die hier pro Land gefuellt werden.
-    homeFaqsLocal: (data) =>
-      data.homeFaqs.map((f) => ({ q: data.fillCountryText(data.country, f.q), a: data.fillCountryText(data.country, f.a) })),
+    homeFaqsLocal: (data) => {
+      const base = data.homeFaqs.map((f) => ({ q: data.fillCountryText(data.country, f.q), a: data.fillCountryText(data.country, f.a) }));
+      if (!data.country.seoHome || !data.homeStats || !data.homeStats.total) return base;
+      const s = data.homeStats;
+      const list = s.cities.slice(0, 8).map((c) => c.name);
+      const where = list.length > 1 ? list.slice(0, -1).join(", ") + " und " + list[list.length - 1] : list[0] || "";
+      const RES = data.country.iso === "CH" ? "Reservation" : "Reservierung";
+      const out = [base[0]];
+      out.push({
+        q: `Wo kann ich ${data.country.nameIn} Keramik bemalen?`,
+        a: `potterymaps listet ${s.total} Ateliers und Keramik-Cafés ${data.country.nameIn}${where ? ", unter anderem in " + where : ""}. Auf jeder Städte- und Regionsseite findest du Preise, Öffnungszeiten, Abholzeiten und ${RES}sregeln im Vergleich.`,
+      });
+      if (s.min) {
+        out.push({
+          q: `Was kostet Keramik bemalen ${data.country.nameIn}?`,
+          a: `Die Preise hängen vom gewählten Rohling ab. Die günstigsten Ateliers ${data.country.nameIn} starten bei etwa ${s.minText}, ein typischer Einstiegspreis liegt bei rund ${s.medianText} pro Person, je nach Atelier und Stück. Manche Ateliers verlangen zusätzlich eine Gebühr für Malzeit, Farben und Brand. Alle Angaben stehen beim jeweiligen Atelier.`,
+        });
+      }
+      out.push({
+        q: `Brauche ich eine ${RES}, um ${data.country.nameIn} Keramik zu bemalen?`,
+        a: s.walkin
+          ? `Bei den meisten Ateliers ist eine ${RES} empfohlen oder nötig. ${s.walkin} ${s.walkin === 1 ? "Atelier erlaubt" : "Ateliers erlauben"} spontanes Vorbeikommen ohne Termin. Bei jedem Atelier steht, wie du buchen kannst.`
+          : `Bei den meisten Ateliers ist eine ${RES} empfohlen oder nötig. Bei jedem Atelier steht, wie du buchen kannst.`,
+      });
+      out.push(...base.slice(3));
+      return out;
+    },
     // Suchvorschlaege: Stadt-/Regionsseiten plus alle Orte mit Atelier, die auf einer Regionsseite stehen.
     searchPlaces: (data) => {
       const items = (data.places || []).map((p) => ({ name: p.name, href: p.path, note: p.kind === "region" ? "Region" : "" }));
@@ -87,10 +165,10 @@
     jsonLdFaq: (data) => ({
       "@context": "https://schema.org",
       "@type": "FAQPage",
-      mainEntity: data.homeFaqs.map((f) => ({
+      mainEntity: (Array.isArray(data.homeFaqsLocal) ? data.homeFaqsLocal : []).map((f) => ({
         "@type": "Question",
-        name: data.fillCountryText(data.country, f.q),
-        acceptedAnswer: { "@type": "Answer", text: data.fillCountryText(data.country, f.a) },
+        name: f.q,
+        acceptedAnswer: { "@type": "Answer", text: f.a },
       })),
     }),
   },
@@ -118,7 +196,7 @@
 <article class="home">
 
   <section class="hero" style="background-image: url('{{ heroImageUrl }}');">
-    <h1>Finde dein Atelier zum Keramik bemalen</h1>
+    <h1>{{ homeH1 }}</h1>
     <p class="intro">Ateliers und Keramik-Cafés {{ country.nameInAll }} – nach Stadt sortiert, mit Preisen und Öffnungszeiten auf einen Blick.</p>
     <div class="city-search-wrap">
       <form class="city-search" id="city-search-form" autocomplete="off">
@@ -143,6 +221,18 @@
     <h2>Teller, Ton oder Porzellan bemalen – oder einfach im Keramik-Café verweilen</h2>
     <p>Bei potterymaps geht es um mehr als klassisches Keramik bemalen: Viele Ateliers bieten auch das Bemalen von Porzellan an{% if porzellanStudios.length %}, zum Beispiel {% for s in porzellanStudios %}<a href="{{ s.pagePath }}">{{ s.name }}</a>{% if not loop.last %}, {% endif %}{% endfor %}{% endif %}. Andere sind gemütliche Keramik-Cafés, in denen du bei einer Tasse Kaffee direkt vor Ort einen Teller zum Bemalen aussuchst oder dein Stück aus Ton bemalst{% if cafeStudios.length %} – etwa bei {% for s in cafeStudios %}<a href="{{ s.pagePath }}">{{ s.name }}</a>{% if not loop.last %}, {% endif %}{% endfor %}{% endif %}. Wähle unten deine Stadt und finde das passende Atelier in deiner Nähe.</p>
   </section>
+
+  {% if country.seoHome and homeStats.total %}
+  <section class="home-places">
+    <h2>Keramik bemalen {{ country.nameIn }}: Städte und Regionen</h2>
+    <p>potterymaps listet {{ homeStats.total }} Ateliers und Keramik-Cafés {{ country.nameIn }}, in denen du Rohlinge wie Tassen, Teller oder Schalen selbst bemalst. Glasur und Brand übernimmt das Atelier, das fertige Stück holst du später ab. {% if homeStats.topCities.length > 1 %}Die meisten Ateliers findest du in {{ homeStats.topCities.slice(0, -1) | join(", ") }} und {{ homeStats.topCities[homeStats.topCities.length - 1] }}.{% endif %}{% if homeStats.min %} Die günstigsten Ateliers starten bei etwa {{ homeStats.minText }}, ein typischer Einstiegspreis liegt bei rund {{ homeStats.medianText }} pro Person.{% endif %}{% if homeStats.kids %} Für Kinder eignen sich {{ homeStats.kids }} Ateliers, Gruppen, Geburtstage und Junggesellinnenabschiede sind in vielen möglich.{% endif %}</p>
+    {% if country.code == "at" %}<p><a href="/at/ratgeber/keramik-bemalen-oesterreich/">Ratgeber: Keramik bemalen in Österreich – Preise, Ablauf und Ateliers</a></p>{% endif %}
+    <ul class="town-chips">
+      {% for c in homeStats.cities %}<li><a class="town-chip" href="{{ c.path }}">Keramik bemalen {{ c.name }} <span class="count">{{ c.count }} {{ pluralize(c.count, "Atelier", "Ateliers") }}</span></a></li>{% endfor %}
+      {% for r in homeRegions %}<li><a class="town-chip" href="{{ r.path }}">Keramik bemalen {{ r.inName }}</a></li>{% endfor %}
+    </ul>
+  </section>
+  {% endif %}
 
   <section class="how-it-works">
     <h2>So funktioniert's</h2>
