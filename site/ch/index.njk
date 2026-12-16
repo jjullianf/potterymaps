@@ -227,11 +227,6 @@
     <h2>Keramik bemalen {{ country.nameIn }}: Städte und Regionen</h2>
     <p>potterymaps listet {{ homeStats.total }} Ateliers und Keramik-Cafés {{ country.nameIn }}, in denen du Rohlinge wie Tassen, Teller oder Schalen selbst bemalst. Glasur und Brand übernimmt das Atelier, das fertige Stück holst du später ab. {% if homeStats.topCities.length > 1 %}Die meisten Ateliers findest du in {{ homeStats.topCities.slice(0, -1) | join(", ") }} und {{ homeStats.topCities[homeStats.topCities.length - 1] }}.{% endif %}{% if homeStats.min %} Die günstigsten Ateliers starten bei etwa {{ homeStats.minText }}, ein typischer Einstiegspreis liegt bei rund {{ homeStats.medianText }} pro Person.{% endif %}{% if homeStats.kids %} Für Kinder eignen sich {{ homeStats.kids }} Ateliers, Gruppen, Geburtstage und Junggesellinnenabschiede sind in vielen möglich.{% endif %}</p>
     {% if country.code == "at" %}<p><a href="/at/ratgeber/keramik-bemalen-oesterreich/">Ratgeber: Keramik bemalen in Österreich – Preise, Ablauf und Ateliers</a></p>{% endif %}
-    <ul class="town-chips">
-      {% for c in homeStats.cities %}{% if loop.index <= 8 %}<li><a class="town-chip" href="{{ c.path }}">Keramik bemalen {{ c.name }} <span class="count">{{ c.count }} {{ pluralize(c.count, "Atelier", "Ateliers") }}</span></a></li>{% endif %}{% endfor %}
-      {% set cityShown = homeStats.cities.length if homeStats.cities.length < 8 else 8 %}
-      {% for r in homeRegions %}{% if loop.index <= 8 - cityShown %}<li><a class="town-chip" href="{{ r.path }}">Keramik bemalen {{ r.inName }}</a></li>{% endif %}{% endfor %}
-    </ul>
     <p class="home-places-more"><a class="button" href="{{ country.path }}/alle-staedte/">Alle Städte und Regionen ansehen</a></p>
   </section>
   {% endif %}
