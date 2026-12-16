@@ -1462,3 +1462,4 @@ h1, h2 { font-family: var(--font-display); font-weight: 600; color: var(--color-
 .place-card-compact .place-card-name { margin: 0 0 0.15rem; font-size: 1.05rem; }
 .place-card-compact .place-card-address { margin: 0 0 0.35rem; }
 .place-card-compact-link { margin: 0; font-size: 0.9rem; }
+.home-places-more { margin-top: 1.25rem; }
