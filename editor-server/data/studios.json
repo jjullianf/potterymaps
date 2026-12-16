@@ -13390,17 +13390,17 @@
       "city": "Aachen",
       "phone": "+49 170 6990405",
       "website": "https://www.keramikhof.studio/",
-      "opening_hours": "Offene Werkstatt Do–Sa 16–20 Uhr, Do Late Night bis 23 Uhr (Einlass bis 20 Uhr), Keramik bemalen nach Termin",
-      "tags": "kids-friendly, birthday-parties, hen-party, corporate-events, reservation-empfohlen, pottery-wheel, other-crafts, themed-events",
+      "opening_hours": "Do–Sa 16–20 Uhr, Do Late-Night-Töpfern bis 23 Uhr (Einlass bis 20 Uhr), Gruppentermine auch außerhalb der Öffnungszeiten",
+      "tags": "kids-friendly, birthday-parties, hen-party, corporate-events, walk-in, reservation-empfohlen, pottery-wheel, other-crafts, themed-events",
       "price_mug": "",
       "price_plate": "",
       "studio_fee": "Beim gebuchten Keramikbemalen inklusive",
-      "price_note": "Keramik bemalen ab 29 € pro Person (2 Stunden, über Triviar gebucht). Inklusive Rohling, Farben, Werkzeugen, Glasur und zweimaligem Brennen. Der Preis hängt vom gewählten Rohling und Termin ab. Weitere Rohlinge zahlst du vor Ort in bar. Offene Werkstatt: Handaufbau 12 € pro Person und Stunde, Drehscheibe 15 € pro Stunde, Ton 10 €/kg inklusive Schrühbrand. Gruppenpaket (4–25 Personen) 42 € pro Person inklusive Ton, Glasur und beiden Bränden.",
+      "price_note": "Keramik bemalen ab 29 € pro Person (2 Stunden, über Triviar gebucht), inklusive Rohling, Farben, Werkzeugen, Glasur und zweimaligem Brennen. Der Preis hängt vom gewählten Rohling und Termin ab, weitere Rohlinge zahlst du vor Ort in bar. Freies Töpfern und Handaufbau kosten 12 € pro Stunde, die Drehscheibe 15 € pro Stunde, Ton 10 € pro kg inklusive Schrühbrand. Angeleitete Plattenaufbaukurse kosten 80 €, Drehscheibenkurse 90 €.",
       "pickup_time": "Nach etwa 4–5 Wochen · Abholung in der offenen Werkstatt (Do–Sa 16–20 Uhr)",
-      "special_events": "Gruppen ab 4 Personen können auch außerhalb der Öffnungszeiten Termine vereinbaren. Gruppenpakete für 4–25 Personen auf Anfrage: Kindergeburtstage, Junggesellenabschiede, Teamevents. Kuchen und Essen dürfen mitgebracht werden. Donnerstags Late-Night-Töpfern bis 23 Uhr. Töpferkurse und Brennservice.",
-      "description": "Der Keramikhof liegt im Frankenberger Viertel in Aachen und ist eine offene Werkstatt mit zwei beheizten Werkräumen und Innenhof. Zum Keramik bemalen buchst du über Triviar einen Termin von 2 Stunden. Nach einer kurzen Einführung wählst du einen Rohling, zum Beispiel Becher, Fliese oder Kleinkeramik, und malst mit Pinseln, Stempeln und vielen Farben. Glasur und Brand übernimmt das Studio. Handaufbau geht ohne Termin und ohne Vorkenntnisse, an die Drehscheibe kommst du nach Reservierung. Für Gruppen bis 25 Personen gibt es Pakete mit Ton, Glasur und beiden Bränden.",
-      "image": "",
-      "quelle_hinweis": "Website keramikhof.studio und triviar.de/course/10963, geprüft am 08.12.2026; Angaben vom Atelier bestätigt am 14.12.2026",
+      "special_events": "Angebote für Gruppen von 4 bis 25 Personen: Kindergeburtstage, Junggesellinnenabschiede, Familienfeiern, Teamevents und Firmenveranstaltungen, wahlweise selbstständig oder mit angeleitetem Workshop. Gruppentermine auch außerhalb der Öffnungszeiten. Donnerstags Late-Night-Töpfern bis 23 Uhr. Außerdem Brennservice für externe Keramik, Geschenkgutscheine sowie regelmäßige Drehscheiben- und Plattenaufbaukurse.",
+      "description": "Der Keramikhof Aachen ist eine offene Keramik- und Kreativwerkstatt im Frankenberger Viertel mit über 200 m², 28 Arbeitsplätzen, sechs elektrischen Töpferscheiben, zwei beheizten Werkräumen und einem eigenen Innenhof. Neben dem Keramikbemalen kannst du frei töpfern, modellieren und im Hand- oder Plattenaufbau arbeiten. Bild-für-Bild-Anleitungen und eigene Schnittmuster helfen auch Anfängern ohne Kurs. Werkzeuge, Formen, Stempel und Schablonen stehen zur freien Verfügung. Zum Bemalen kommst du während der offenen Werkstatt oder buchst einen Termin über Triviar, für die Drehscheibe reservierst du vorher. Die Werkstatt ist barrierefrei, die Toilette ist für Rollstuhlfahrer nur mit Unterstützung zugänglich.",
+      "image": "../editor-server/fotos/keramikhof-aachen/1797450353344-20240803_182603.jpg",
+      "quelle_hinweis": "Website keramikhof.studio und triviar.de/course/10963, Angaben vom Atelier am 16.12.2026 aktualisiert",
       "hat_instagram": "@keramikhof_aachen",
       "custom_faq": "[]",
       "lat": 50.773204,
@@ -13411,8 +13411,8 @@
       "postcode": "52066",
       "region": "NW",
       "email": "keramikhof.ac@gmail.com",
-      "contacted": false,
-      "images": "[]",
+      "contacted": true,
+      "images": "[\"../editor-server/fotos/keramikhof-aachen/1797450353344-20240803_182603.jpg\"]",
       "featured": false
     },
     {
@@ -15048,6 +15048,7 @@
     "atelier-kugelfisch-kreuzlingen": true,
     "baobab-kreativ-cafe-menzingen": false,
     "keramikinsel-lingen": false,
-    "kreativ-paradies-amberg": false
+    "kreativ-paradies-amberg": false,
+    "keramikhof-aachen": true
   }
 }
