@@ -130,7 +130,7 @@ function glancePickup(pickup) {
   const first = String(pickup || "").split(" · ")[0].trim();
   if (!first) return null;
   const WORDS = { ein: "1", eine: "1", einer: "1", einem: "1", zwei: "2", drei: "3", vier: "4", fünf: "5" };
-  const m = first.match(/((?:ca\.?\s*)?(?:\d+(?:\s*[–-]\s*\d+)?|ein(?:e|er|em)?|zwei|drei|vier|fünf)\s*(?:Werktage?|Tage?|Wochen?|Stunden?))/i);
+  const m = first.match(/((?:ca\.?\s*)?(?:\d+(?:\s*(?:[–-]|bis)\s*\d+)?|ein(?:e|er|em)?|zwei|drei|vier|fünf)\s*(?:Werktage?|Tage?|Wochen?|Stunden?))/i);
   if (m) {
     const value = m[1].replace(/\s+/g, " ").replace(/^(ca\.?\s*)?(ein(?:e|er|em)?|zwei|drei|vier|fünf)\b/i, (_, ca, w) => `${ca || ""}${WORDS[w.toLowerCase()]}`);
     return { value, sub: "" };
@@ -158,9 +158,33 @@ function glanceTermin(tags) {
   return null;
 }
 
+// Ateliergebuehr getrennt vom Keramikpreis: nur wenn studio_fee klar ein Betrag
+// pro Person ist und nicht schon ein Keramikstueck enthaelt.
+const FEE_RE = /^(?:(?:studio|atelier)?(?:gebühr|pauschale)[: ]*)?((?:CHF\s*|€\s*)?\d+(?:[.,]\d+)?(?:\s*[–-]\s*\d+(?:[.,]\d+)?)?(?:\s*€)?)(?:\s*pro Person)?(?:\s*\/\s*2 ?h)?(?:\s*\([^)]*\))?$/i;
+function separateFee(s) {
+  const fee = String(s.studio_fee || "").trim();
+  if (!fee || /inkl\.[^·]*(teller|tasse|keramik|stück)/i.test(fee)) return null;
+  const m = fee.split(" · ")[0].trim().replace(/\.$/, "").match(FEE_RE);
+  if (!m) return null;
+  const amount = m[1].trim();
+  return /CHF|€/.test(amount) ? amount : money(s.currency || "CHF", amount);
+}
+
+function applyFee(s, price) {
+  const fee = separateFee(s);
+  if (!fee) return price;
+  const feeNumber = extractLowestNumber(fee.replace(",", "."));
+  const priceIsFee = s.price_from !== "" && s.price_from != null && Number(s.price_from) === feeNumber;
+  const keramikExtra = Boolean(String(s.price_mug || "").trim()) || /zusätzlich|separat|zuzüglich|zzgl|plus |dazu/i.test(s.price_note || "");
+  // price_from ist hier die Gebuehr selbst: nur umbenennen, wenn belegt ist, dass die Keramik extra kostet.
+  if (priceIsFee) return keramikExtra ? { value: fee, sub: "", fee: "Ateliergebühr, Keramik kommt dazu" } : price;
+  if (!price) return { value: fee, sub: "", fee: "Ateliergebühr, Keramik kommt dazu" };
+  return Object.assign({}, price, { fee: `+ Ateliergebühr ${fee}` });
+}
+
 function buildGlance(s, tags, priceAtAGlance, priceRangeText) {
   return {
-    price: glancePrice(s, priceAtAGlance, priceRangeText),
+    price: applyFee(s, glancePrice(s, priceAtAGlance, priceRangeText)),
     termin: glanceTermin(tags),
     hours: glanceHours(s.opening_hours, tags),
     pickup: glancePickup(s.pickup_time),
@@ -330,6 +354,16 @@ function loadStudios(country) {
   return promise;
 }
 
+// Schweiz sagt "Reservation", Deutschland und Oesterreich "Reservierung".
+const localWording = (country, value) =>
+  country === "CH" || !value ? value : JSON.parse(JSON.stringify(value).replace(/Reservation(?![a-z-])/g, "Reservierung"));
+
+// "2026-12" -> "12/2026"
+function checkedLabel(value) {
+  const m = String(value || "").match(/^(\d{4})-(\d{2})/);
+  return m ? `${m[2]}/${m[1]}` : null;
+}
+
 async function buildStudios(country) {
   const raw = JSON.parse(fs.readFileSync(STUDIOS_JSON_PATH, "utf-8"));
   const studios = (raw.studios || [])
@@ -393,7 +427,7 @@ async function buildStudios(country) {
       wrapClass: "studio-card-thumb",
     });
 
-    const mapPopupHtml = buildMapCardHtml(s, { price: priceAtAGlance, tags });
+    const mapPopupHtml = localWording(country, buildMapCardHtml(s, { price: priceAtAGlance, tags }));
     const mapPopupHtmlCompact = mapPopupHtml;
 
     // hat_instagram steht als "ja, https://www.instagram.com/<handle>/" (oder
@@ -412,14 +446,15 @@ async function buildStudios(country) {
       tagsArray: tags,
       opensSunday: /(?:^|[\s,–])So\s+\d/.test(s.opening_hours || ""),
       isCafe: /café|cafe/i.test(`${s.name || ""} ${s.description || ""}`),
-      tagsObjects: toTagObjects(tags),
+      tagsObjects: localWording(country, toTagObjects(tags)),
       // Fuer die Detailseite: Walk-in/Reservation als eigene hervorgehobene
       // Zeile statt normalem Tag, daher hier aus der uebrigen Tag-Liste
       // entfernt (siehe .studio-walkin-badge in ch/studio.njk).
       tagsObjectsNoWalkin: toTagObjects(tags.filter((t) => !RESERVATION_TAGS.includes(t))),
-      walkinBadge: computeWalkinBadge(tags),
+      checkedLabel: checkedLabel(s.checked_at),
+      walkinBadge: localWording(country, computeWalkinBadge(tags)),
       topTags,
-      topTagsObjects: toTagObjects(topTags),
+      topTagsObjects: localWording(country, toTagObjects(topTags)),
       priceRangeText,
       priceRangeShort: truncate(priceRangeText, 42),
       priceAtAGlance,

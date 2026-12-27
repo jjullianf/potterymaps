@@ -98,6 +98,7 @@
   </main>
   <footer class="site-footer">
     <nav>
+      {% if country.code == "de" %}<a href="/de/kindergeburtstag/">Kindergeburtstag</a>{% endif %}
       <a href="{{ country.path }}/ueber-uns/">Über uns</a>
       <a href="{{ country.path }}/kontakt/">Kontakt</a>
       <a href="{{ country.path }}/datenschutz/">Datenschutzerklärung</a>

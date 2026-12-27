@@ -1,0 +1,62 @@
+---js
+{
+  layout: "base.njk",
+  title: "Keramik bemalen zum Kindergeburtstag: Ateliers nach Stadt | potterymaps",
+  description: "Keramik bemalen als Kindergeburtstag: Ateliers in Deutschland mit ihren Angaben zu Alter, Gruppengröße und Ablauf, nach Stadt sortiert.",
+  pagination: {
+    data: "countries",
+    size: 1,
+    alias: "country",
+    before: (items) => items.filter((c) => c.code === "de"),
+  },
+  permalink: (data) => "/de/kindergeburtstag/",
+  eleventyComputed: {
+    // Nur Ateliers, die selbst konkrete Angaben (mit Zahl) zum Kindergeburtstag machen.
+    birthdayCities: (data) => {
+      const cities = {};
+      for (const s of data.countryData.de.studios) {
+        const sentences = String(s.special_events || "")
+          .replace(/\b(ca|inkl|zzgl|bzw|ggf|max|min|evtl|Mo|Di|Mi|Do|Fr|Sa|So)\./g, "$1§")
+          .split(/(?<=[.!?])\s+(?=[A-ZÄÖÜ])/)
+          .map((t) => t.replace(/§/g, "."))
+          .filter((t) => /kindergeburtstag/i.test(t) && /\d/.test(t));
+        if (!sentences.length) continue;
+        (cities[s.city] = cities[s.city] || []).push({ name: s.name, href: s.pagePath, text: sentences.join(" ") });
+      }
+      return Object.keys(cities)
+        .sort((a, b) => cities[b].length - cities[a].length || a.localeCompare(b, "de"))
+        .map((name) => ({ name, studios: cities[name] }));
+    },
+    jsonLdBreadcrumb: (data) => ({
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Startseite", item: `${data.site.url}/de/` },
+        { "@type": "ListItem", position: 2, name: "Kindergeburtstag", item: `${data.site.url}/de/kindergeburtstag/` },
+      ],
+    }),
+  },
+}
+---
+<article class="static-page">
+  <p class="breadcrumb"><a href="/de/">Startseite</a> &raquo; Kindergeburtstag</p>
+  <h1>Keramik bemalen zum Kindergeburtstag</h1>
+  <p>Beim Kindergeburtstag im Atelier sucht sich jedes Kind ein Stück aus und bemalt es. Danach wird die Keramik glasiert, gebrannt und später abgeholt. Hier findest du Ateliers, die selbst Angaben zu Kindergeburtstagen machen.</p>
+
+  <h2>Das klärst du vor der Buchung</h2>
+  <ul>
+    <li>Ab welchem Alter dürfen die Kinder malen, und muss eine erwachsene Person dabei sein?</li>
+    <li>Gibt es eine Mindestzahl an Kindern oder einen Mindestumsatz?</li>
+    <li>Darf eigenes Essen mitgebracht werden?</li>
+    <li>Wann sind die Stücke fertig, und wer holt sie für alle ab?</li>
+  </ul>
+
+  {% for c in birthdayCities %}
+  <h2>{{ c.name }}</h2>
+  <ul>
+    {% for s in c.studios %}<li><a href="{{ s.href }}">{{ s.name }}</a>: {{ s.text }}</li>{% endfor %}
+  </ul>
+  {% endfor %}
+
+  <p class="studio-disclaimer">Alle Angaben ohne Gewähr. Sie stammen von den Ateliers oder ihren Websites. Bitte frag Preise und Termine direkt beim Atelier an.</p>
+</article>

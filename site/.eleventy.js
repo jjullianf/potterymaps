@@ -225,6 +225,16 @@ module.exports = function (eleventyConfig) {
     });
   });
 
+  // Kurztext am letzten ganzen Satz kuerzen; gibt es keinen passenden, an der Wortgrenze.
+  eleventyConfig.addFilter("kurz", function (text, max) {
+    const t = String(text || "");
+    if (t.length <= max) return t;
+    const cut = t.slice(0, max);
+    let end = 0;
+    for (const m of cut.matchAll(/[a-zäöüß)»"][.!?](?=\s+[A-ZÄÖÜ])/g)) end = m.index + 2;
+    return end >= 80 ? cut.slice(0, end) : cut.slice(0, cut.lastIndexOf(" ")) + "…";
+  });
+
   eleventyConfig.addFilter("withUtm", function (url) {
     if (!url) return url;
     try {

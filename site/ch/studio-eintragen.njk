@@ -92,7 +92,7 @@
         {% for t in tagList %}
         <label class="checkbox-option">
           <input type="checkbox" name="profil_tags" value="{{ t[0] }}">
-          {{ t[1] }}
+          {% if country.code == "ch" %}{{ t[1] }}{% else %}{{ t[1] | replace("Reservation", "Reservierung") }}{% endif %}
         </label>
         {% endfor %}
       </div>

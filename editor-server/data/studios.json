@@ -696,7 +696,8 @@
       "email": "keramik@pinselstrich.ch",
       "images": "[]",
       "contacted": true,
-      "featured": false
+      "featured": false,
+      "checked_at": "2026-12"
     },
     {
       "slug": "two-room-club-keramikstudio-workshop-space-solothurn",
@@ -7431,7 +7432,8 @@
       "country": "DE",
       "currency": "EUR",
       "postcode": "52062",
-      "region": "NW"
+      "region": "NW",
+      "checked_at": "2026-12"
     },
     {
       "slug": "keramik-kitchen-braunschweig",
@@ -8519,7 +8521,8 @@
       "country": "DE",
       "currency": "EUR",
       "postcode": "45657",
-      "region": "NW"
+      "region": "NW",
+      "checked_at": "2026-12"
     },
     {
       "slug": "al-farbrica-tuebingen",
@@ -13413,7 +13416,8 @@
       "email": "keramikhof.ac@gmail.com",
       "contacted": true,
       "images": "[\"../editor-server/fotos/keramikhof-aachen/1797450353344-20240803_182603.jpg\"]",
-      "featured": false
+      "featured": false,
+      "checked_at": "2026-12"
     },
     {
       "slug": "keramikgleis-nistertal",
@@ -14977,7 +14981,8 @@
       "contacted": false,
       "featured": false,
       "lat": 51.3783533,
-      "lng": 12.316949
+      "lng": 12.316949,
+      "checked_at": "2026-12"
     },
     {
       "slug": "mal-was-anders-forchheim",
@@ -15009,7 +15014,8 @@
       "contacted": false,
       "featured": false,
       "lat": 49.7187989,
-      "lng": 11.0638791
+      "lng": 11.0638791,
+      "checked_at": "2026-12"
     },
     {
       "slug": "das-mano-bissingen",
@@ -15041,7 +15047,41 @@
       "contacted": true,
       "featured": false,
       "lat": 48.6066,
-      "lng": 9.4897886
+      "lng": 9.4897886,
+      "checked_at": "2026-12"
+    },
+    {
+      "slug": "atelier-farbrausch-freystadt",
+      "name": "Atelier Farbrausch",
+      "address": "Kirchengasse 52, 92342 Freystadt",
+      "city": "Freystadt",
+      "phone": "+49 9176 9982454",
+      "website": "https://www.farbrausch-loessel.de/",
+      "email": "info.farbrausch@web.de",
+      "opening_hours": "Di, Mi 9–13 Uhr, Do 16–20 Uhr, Fr 14–18 Uhr, Sa 9–13 Uhr",
+      "tags": "birthday-parties, hen-party, reservation-only",
+      "price_from": "6",
+      "price_mug": "8–14 €",
+      "price_plate": "8–20 €",
+      "studio_fee": "25 € (2 Stunden)",
+      "price_note": "Grundgebühr 25 € pro Termin (2 Stunden) für Farben, Anleitung, Glasur und Brand, dazu kommt die Keramik: kleine Teile 6–20 €, Tassen 8–14 €, Teller 8–20 €, Schalen und mehr 14–25 €. Nur Barzahlung.",
+      "pickup_time": "Etwa 2 bis 3 Wochen · Abholung zu den Öffnungszeiten",
+      "special_events": "Gruppen, Geburtstage und Junggesellinnenabschiede auf Anfrage.",
+      "description": "Atelier Farbrausch ist das Keramikatelier von Malermeisterin und Künstlerin Anja Lößel in Freystadt. Du buchst online einen Kursplatz, suchst dir im Atelier einen Rohling aus und bemalst ihn in kleiner Runde mit höchstens acht Personen. Glasur und Brand übernimmt das Atelier.",
+      "image": "",
+      "images": "[]",
+      "quelle_hinweis": "Website farbrausch-loessel.de, geprüft am 27.12.2026",
+      "hat_instagram": "ja, https://www.instagram.com/farbrausch_keramik_bemalen/",
+      "custom_faq": "[]",
+      "country": "DE",
+      "currency": "EUR",
+      "postcode": "92342",
+      "region": "BY",
+      "contacted": false,
+      "featured": false,
+      "lat": 49.2000345,
+      "lng": 11.3278837,
+      "checked_at": "2026-12"
     }
   ],
   "reviewed": {

@@ -24,7 +24,7 @@
 
   <div class="glance-grid place-card-facts">
     {% if s.glance.price %}
-    <div class="fact fact-price"><div class="fact-k"><i class="ti ti-tag"></i>Preis</div><div class="fact-v">{{ s.glance.price.value }}</div>{% if s.glance.price.sub %}<div class="fact-s">{{ s.glance.price.sub }}</div>{% endif %}</div>
+    <div class="fact fact-price"><div class="fact-k"><i class="ti ti-tag"></i>Preis</div><div class="fact-v">{{ s.glance.price.value }}</div>{% if s.glance.price.sub %}<div class="fact-s">{{ s.glance.price.sub }}</div>{% endif %}{% if s.glance.price.fee %}<div class="fact-fee">{{ s.glance.price.fee }}</div>{% endif %}</div>
     {% endif %}
     {% if s.glance.termin %}
     <div class="fact{% if s.glance.termin.green %} fact-green{% endif %}"><div class="fact-k"><i class="ti ti-door-enter"></i>Termin</div><div class="fact-v">{{ s.glance.termin.value }}</div><div class="fact-s">{{ s.glance.termin.sub }}</div></div>
@@ -37,7 +37,7 @@
     {% endif %}
   </div>
 
-  {% if s.description %}<p class="place-card-desc">{{ s.description | truncate(220) }}</p>{% endif %}
+  {% if s.description %}<p class="place-card-desc">{{ s.description | kurz(220) }}</p>{% endif %}
 
   {% if s.description.length > 220 or s.opening_hours or s.price_note or s.pickup_time or s.special_events or s.email or s.instagramUrl %}
   <details class="place-card-more">
@@ -57,6 +57,8 @@
     </div>
   </details>
   {% endif %}
+
+  {% if s.checkedLabel %}<p class="place-card-checked">Stand {{ s.checkedLabel }}</p>{% endif %}
 
   <div class="glance-actions">
     {% if s.phone %}<a class="glance-btn glance-btn-primary" href="tel:{{ s.phone }}"><i class="ti ti-phone"></i>Anrufen</a>{% endif %}

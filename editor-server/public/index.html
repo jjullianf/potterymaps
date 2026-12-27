@@ -267,6 +267,10 @@
       </fieldset>
 
       <div class="field">
+        <label>Zuletzt geprüft (erscheint auf der Website als "Stand MM/JJJJ")</label>
+        <input type="month" id="f-checked_at">
+      </div>
+      <div class="field">
         <label><input type="checkbox" id="f-reviewed"> Als geprüft markieren (reviewed)</label>
       </div>
       <div class="field">
@@ -654,7 +658,7 @@ function openEditor(slug) {
   $("#panel-title").textContent = s ? `Bearbeiten: ${s.name}` : "Neues Atelier";
   $("#btn-delete").style.display = s ? "" : "none";
 
-  const fields = ["name","address","city","phone","website","email","opening_hours","price_from","price_mug","price_plate","studio_fee","price_note","pickup_time","special_events","description","hat_instagram","postcode","region"];
+  const fields = ["name","address","city","phone","website","email","opening_hours","price_from","price_mug","price_plate","studio_fee","price_note","pickup_time","special_events","description","hat_instagram","postcode","region","checked_at"];
   fields.forEach((f) => { $("#f-" + f).value = s ? (s[f] || "") : ""; });
   $("#f-country").value = s ? (s.country || "CH") : "CH";
   $("#f-slug").value = s ? s.slug : "";
@@ -736,6 +740,7 @@ $("#form").addEventListener("submit", async (e) => {
     image: getGalleryUrls()[0] || "",
     quelle_hinweis: (existing || {}).quelle_hinweis || "Manuell im Editor gepflegt.",
     hat_instagram: $("#f-hat_instagram").value.trim(),
+    checked_at: $("#f-checked_at").value,
     custom_faq: getFaqJson(),
     contacted: $("#f-contacted").checked,
     featured: $("#f-featured").checked,
@@ -769,7 +774,7 @@ $("#btn-delete").addEventListener("click", async () => {
 
 // ---------- CSV Export / Import ----------
 
-const CSV_FIELDS = ["slug","name","address","city","phone","website","email","opening_hours","tags","price_from","price_mug","price_plate","studio_fee","price_note","pickup_time","special_events","description","image","images","contacted","featured","quelle_hinweis","hat_instagram","custom_faq","country","currency","postcode","region","lat","lng","reviewed"];
+const CSV_FIELDS = ["slug","name","address","city","phone","website","email","opening_hours","tags","price_from","price_mug","price_plate","studio_fee","price_note","pickup_time","special_events","description","image","images","contacted","featured","quelle_hinweis","hat_instagram","custom_faq","country","currency","postcode","region","lat","lng","checked_at","reviewed"];
 
 function csvEscape(v) {
   v = v == null ? "" : String(v);
