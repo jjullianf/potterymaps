@@ -71,6 +71,9 @@
       return `Finde Ateliers zum Keramik bemalen ${data.country.nameInAll} – Teller, Ton und Porzellan bemalen, plus gemütliche Keramik-Cafés. Alle Städte im Überblick.`;
     },
     homeH1: (data) => (data.country.seoHome ? `Keramik bemalen ${data.country.nameIn}: Finde dein Atelier` : "Finde dein Atelier zum Keramik bemalen"),
+    // Groesste Staedte fuer die Schnellzugriffe im Kopf und die Liste darunter
+    topPlaces: (data) => (data.places || []).filter((p) => p.kind === "city").sort((a, b) => b.count - a.count).slice(0, 6).map((p) => ({ name: p.name, path: p.path })),
+    allCityPlaces: (data) => (data.places || []).filter((p) => p.kind === "city").sort((a, b) => b.count - a.count).slice(0, 16).map((p) => ({ name: p.name, path: p.path, count: p.count })),
     // Regionsseiten: Ateliers ausserhalb der grossen Staedte
     homeRegions: (data) => (data.places || []).filter((p) => p.kind === "region").map((p) => ({ name: p.name, path: p.path, inName: p.inName })),
     jsonLdItemList: (data) =>
@@ -196,19 +199,25 @@
 {% endif %}
 <article class="home">
 
-  <section class="hero" style="background-image: url('{{ heroImageUrl }}');">
-    <h1>{{ homeH1 }}</h1>
-    <p class="intro">Ateliers und Keramik-Cafés {{ country.nameInAll }} – nach Stadt sortiert, mit Preisen und Öffnungszeiten auf einen Blick.</p>
-    <div class="city-search-wrap">
-      <form class="city-search" id="city-search-form" autocomplete="off">
-        <input type="text" id="city-search-input" placeholder="Wo möchtest du Keramik bemalen?" aria-label="Stadt suchen">
-        <button type="submit">Suchen</button>
-      </form>
-      <div class="city-suggestions" id="city-suggestions" hidden></div>
+  <section class="hero">
+    <div>
+      <h1>{% if country.seoHome %}Keramik bemalen {{ country.nameIn }}{% else %}{{ homeH1 }}{% endif %}</h1>
+      {% include "brush.njk" %}
+      <p class="lead">Finde ein Atelier in deiner Nähe und vergleiche Preise, Öffnungszeiten und Buchung.</p>
+      <div class="city-search-wrap">
+        <form class="city-search" id="city-search-form" autocomplete="off">
+          <input type="text" id="city-search-input" placeholder="Stadt oder Atelier" aria-label="Stadt oder Atelier suchen">
+          <button type="submit">Suchen</button>
+        </form>
+        <div class="city-suggestions" id="city-suggestions" hidden></div>
+      </div>
+      <p class="hero-links">{% for c in topPlaces %}<a href="{{ c.path }}">{{ c.name }}</a>{% endfor %}</p>
+      <a class="hero-map-btn" href="#karte"><i class="ti ti-map-pin"></i>Ateliers auf der Karte ansehen</a>
     </div>
+    <div class="hero-photo" role="img" aria-label="Hände bemalen eine Keramiktasse" style="background-image: url('{{ heroImageUrl }}');"></div>
   </section>
 
-  <section class="home-map">
+  <section class="home-map" id="karte">
     <div class="map-consent-gate leaflet-consent-gate" data-init-fn="__initHomeMap">
       <p>Für die Kartenübersicht wird eine Verbindung zu OpenStreetMap-Kartenservern hergestellt, wobei deine IP-Adresse übermittelt wird.</p>
       <button type="button" class="button map-consent-load-btn">Karte laden</button>
@@ -216,6 +225,13 @@
         <div id="home-overview-map" class="overview-map"></div>
       </div>
     </div>
+  </section>
+
+  <section class="home-cities">
+    <h2>Beliebte Städte</h2>
+    <ul class="place-index">
+      {% for c in allCityPlaces %}<li><a href="{{ c.path }}">{{ c.name }} <span>{{ c.count }}</span></a></li>{% endfor %}
+    </ul>
   </section>
 
   <section class="topic-intro">
