@@ -14,6 +14,7 @@
       (data.studios || [])
         .filter((s) => s.lat && s.lng)
         .map((s) => ({ lat: s.lat, lng: s.lng, popupHtml: s.mapPopupHtml })),
+    searchStudios: (data) => (data.studios || []).map((s) => ({ name: s.name, city: s.city, href: s.pagePath })),
     jsonLdBreadcrumb: (data) => ({
       "@context": "https://schema.org",
       "@type": "BreadcrumbList",
@@ -38,9 +39,11 @@
     </div>
   </div>
 
-  <ul class="all-cities-grid">
+  <input type="search" id="place-filter" class="place-filter" placeholder="Stadt, Region oder Atelier suchen" aria-label="Stadt, Region oder Atelier suchen" autocomplete="off">
+
+  <ul class="all-cities-list" id="place-list">
     {% for c in sortedCities %}
-    <li id="city-card-{{ c.slug }}">
+    <li id="city-card-{{ c.slug }}" data-name="{{ c.name }}">
       <a href="{{ c.path }}">
         <span>{{ c.name }}</span>
         <span class="count">{{ c.count }} {{ pluralize(c.count, "Atelier", "Ateliers") }}{% if c.kind == "region" %} · Region{% endif %}</span>
@@ -48,6 +51,12 @@
     </li>
     {% endfor %}
   </ul>
+
+  <div class="studio-results" id="studio-results" hidden>
+    <h2>Ateliers</h2>
+    <ul id="studio-result-list"></ul>
+  </div>
+  <p id="search-empty" hidden>Keine Treffer. Versuch einen anderen Ort oder Ateliernamen.</p>
 </article>
 
 <script>
@@ -87,4 +96,41 @@
     map.addLayer(clusterGroup);
     {% if country.mapFit %}if (studios.length) { map.fitBounds(clusterGroup.getBounds(), { padding: [40, 40], maxZoom: 11 }); }{% endif %}
   };
+</script>
+
+<script>
+  (function () {
+    var studios = {{ searchStudios | dump | safe }};
+    var input = document.getElementById("place-filter");
+    var rows = Array.prototype.slice.call(document.querySelectorAll("#place-list li"));
+    var places = rows.map(function (li) { return { name: li.getAttribute("data-name"), li: li }; });
+    var box = document.getElementById("studio-results");
+    var list = document.getElementById("studio-result-list");
+    var empty = document.getElementById("search-empty");
+
+    function update() {
+      var q = input.value.trim();
+      var found = q ? window.potterymapsSearch(q, places, studios) : { places: places, studios: [] };
+      rows.forEach(function (li) { li.hidden = true; });
+      found.places.forEach(function (p) { p.li.hidden = false; });
+      list.innerHTML = "";
+      found.studios.slice(0, 20).forEach(function (s) {
+        var li = document.createElement("li");
+        var a = document.createElement("a");
+        a.href = s.href;
+        a.textContent = s.name;
+        var city = document.createElement("span");
+        city.textContent = s.city;
+        a.appendChild(city);
+        li.appendChild(a);
+        list.appendChild(li);
+      });
+      box.hidden = !found.studios.length;
+      empty.hidden = !q || found.places.length > 0 || found.studios.length > 0;
+    }
+
+    input.addEventListener("input", update);
+    // Browser stellen den Suchtext nach "Zurueck" wieder her
+    window.addEventListener("pageshow", function () { if (input.value) update(); });
+  })();
 </script>

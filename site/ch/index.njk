@@ -116,6 +116,7 @@
       return out;
     },
     // Suchvorschlaege: Stadt-/Regionsseiten plus alle Orte mit Atelier, die auf einer Regionsseite stehen.
+    searchStudios: (data) => (data.studios || []).map((s) => ({ name: s.name, city: s.city, href: s.pagePath })),
     searchPlaces: (data) => {
       const items = (data.places || []).map((p) => ({ name: p.name, href: p.path, note: p.kind === "region" ? "Region" : "" }));
       const seen = new Set(items.map((i) => i.name));
@@ -271,47 +272,48 @@
 <script>
   (function () {
     var allPlaces = {{ searchPlaces | dump | safe }};
-    // Englische Alternativnamen, damit z.B. "Geneva" oder "Lucerne" trotzdem
-    // beim deutschen Stadt-Hub ("Genève"/"Luzern") landen, statt ins Leere zu
-    // laufen - die Stadt selbst wird intern immer einheitlich benannt.
-    var CITY_ALIASES = { "geneva": "genève", "lucerne": "luzern" };
+    var allStudios = {{ searchStudios | dump | safe }};
 
     var input = document.getElementById("city-search-input");
     var box = document.getElementById("city-suggestions");
     var form = document.getElementById("city-search-form");
     var activeIndex = -1;
 
+    function addLink(href, name, note, cls) {
+      var a = document.createElement("a");
+      a.href = href;
+      a.className = cls;
+      a.textContent = name;
+      if (note) {
+        var span = document.createElement("span");
+        span.className = "suggestion-note";
+        span.textContent = " " + note;
+        a.appendChild(span);
+      }
+      box.appendChild(a);
+    }
+
     function render(matches) {
       box.innerHTML = "";
       activeIndex = -1;
-      if (!matches.length) {
-        box.hidden = true;
-        return;
-      }
-      matches.slice(0, 6).forEach(function (c) {
-        var a = document.createElement("a");
-        a.href = c.href;
-        var note = c.note || null;
-        if (note) {
-          a.innerHTML = c.name + ' <span class="suggestion-note">' + note + "</span>";
-        } else {
-          a.textContent = c.name;
-        }
-        box.appendChild(a);
+      matches.places.slice(0, 5).forEach(function (c) {
+        addLink(c.href, c.name, c.note, "suggestion-place");
       });
-      box.hidden = false;
+      var studios = matches.studios.slice(0, 5);
+      if (studios.length) {
+        var head = document.createElement("div");
+        head.className = "suggestion-group";
+        head.textContent = "Ateliers";
+        box.appendChild(head);
+        studios.forEach(function (s) {
+          addLink(s.href, s.name, s.city, "suggestion-studio");
+        });
+      }
+      box.hidden = !box.firstChild;
     }
 
     function currentMatches() {
-      var q = input.value.trim().toLowerCase();
-      if (!q) return [];
-      var aliasTarget = null;
-      Object.keys(CITY_ALIASES).forEach(function (alias) {
-        if (alias.indexOf(q) !== -1 || q.indexOf(alias) !== -1) aliasTarget = CITY_ALIASES[alias];
-      });
-      return allPlaces.filter(function (c) {
-        return c.name.toLowerCase().indexOf(q) !== -1 || (aliasTarget && c.name.toLowerCase() === aliasTarget);
-      });
+      return window.potterymapsSearch(input.value, allPlaces, allStudios);
     }
 
     input.addEventListener("input", function () {
@@ -341,9 +343,8 @@
         return;
       }
       var matches = currentMatches();
-      if (matches.length) {
-        window.location.href = matches[0].href;
-      }
+      var first = matches.places[0] || matches.studios[0];
+      if (first) window.location.href = first.href;
     });
 
     document.addEventListener("click", function (e) {

@@ -15029,8 +15029,8 @@
       "pickup_time": "Etwa 2 bis 3 Wochen · Abholung zu den Öffnungszeiten",
       "special_events": "After Work, Breakfast & Paint, Kindergeburtstage, Junggesellinnenabschiede, Firmenevents und private Feiern, eigenes Café.",
       "description": "DAS MANO ist ein Keramikmalstudio mit Café im Industriestil in Bissingen an der Teck, mit Blick auf die Schwäbische Alb und die Burg Teck. Du wählst aus über 50 Keramikstücken und bemalst sie ohne Vorkenntnisse mit über 60 Farben. Glasur und Brand übernimmt das Studio. Dazu gibt es Specialty Coffee, Softdrinks und Süßes. Sonntags sind auch Kinder ab 7 Jahren mit Begleitperson willkommen. Deinen Malplatz buchst du online.",
-      "image": "",
-      "images": "[]",
+      "image": "../editor-server/fotos/das-mano-bissingen/1798367940661-IMG-20261023-WA0000.jpg",
+      "images": "[\"../editor-server/fotos/das-mano-bissingen/1798367940661-IMG-20261023-WA0000.jpg\"]",
       "quelle_hinweis": "Eigeneintrag über das Formular, mit Website dasmano.de geprüft am 27.12.2026",
       "hat_instagram": "@das_ma_no",
       "custom_faq": "[]",
@@ -15113,6 +15113,7 @@
     "baobab-kreativ-cafe-menzingen": false,
     "keramikinsel-lingen": false,
     "kreativ-paradies-amberg": false,
-    "keramikhof-aachen": true
+    "keramikhof-aachen": true,
+    "das-mano-bissingen": false
   }
 }

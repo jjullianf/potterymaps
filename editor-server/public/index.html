@@ -45,6 +45,9 @@
   .faq-row { display: flex; gap: 0.5rem; margin-bottom: 0.4rem; align-items: flex-start; }
   .faq-row input { flex: 1; }
   .faq-row button, .photo-item button { background: #c0392b; color: #fff; border: none; border-radius: 4px; padding: 0.3rem 0.6rem; cursor: pointer; }
+  .drop-zone { border: 2px dashed #bbb; border-radius: 6px; padding: 1.2rem; text-align: center; color: #666; }
+  .drop-zone input { margin-top: 0.5rem; }
+  .drop-zone.over { border-color: #2e7d32; background: #eef7ee; }
   .photo-grid { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 0.5rem; }
   .photo-item { position: relative; }
   .photo-item img { width: 100px; height: 100px; object-fit: cover; border-radius: 4px; border: 1px solid #ccc; display: block; }
@@ -255,8 +258,10 @@
         </div>
         <div class="field">
           <label>Foto hochladen (lokal – Atelier muss vorher gespeichert sein)</label>
-          <input type="file" id="photo-upload" accept="image/*" multiple>
-          <div class="hint">Hochgeladene Dateien landen unter <code>editor-server/fotos/&lt;slug&gt;/</code> und müssen zusätzlich per Git committet/gepusht werden, damit sie beim Live-Build verfügbar sind. Mit "zur Galerie hinzufügen" werden sie unten in die Liste übernommen.</div>
+          <div class="drop-zone" id="drop-zone">Fotos hierher ziehen oder auswählen<br>
+            <input type="file" id="photo-upload" accept="image/*" multiple>
+          </div>
+          <div class="hint">Hochgeladene Dateien landen unter <code>editor-server/fotos/&lt;slug&gt;/</code> und müssen zusätzlich per Git committet/gepusht werden, damit sie beim Live-Build verfügbar sind. Neue Fotos werden automatisch in die Galerie oben übernommen. Danach noch speichern.</div>
         </div>
         <div class="photo-grid" id="photo-grid"></div>
       </fieldset>
@@ -599,23 +604,48 @@ function renderPhotoGrid(slug, photos) {
   });
 }
 
-$("#photo-upload").addEventListener("change", async (e) => {
+async function uploadPhotos(files) {
   const slug = $("#f-slug").value.trim();
-  if (!slug) { alert("Bitte zuerst Atelier speichern (Slug wird benötigt), dann Fotos hochladen."); e.target.value = ""; return; }
-  const files = e.target.files;
-  if (!files.length) return;
+  if (!slug) { alert("Bitte zuerst Atelier speichern (Slug wird benötigt), dann Fotos hochladen."); return; }
+  const images = Array.from(files).filter((f) => f.type.startsWith("image/"));
+  if (!images.length) { setStatus("Keine Bilddatei erkannt.", true); return; }
   const fd = new FormData();
-  for (const f of files) fd.append("photos", f);
+  for (const f of images) fd.append("photos", f);
   setStatus("Fotos werden hochgeladen…");
   try {
     const res = await fetch(`/api/photos/${encodeURIComponent(slug)}`, { method: "POST", body: fd });
     if (!res.ok) throw new Error("HTTP " + res.status);
-    setStatus("Fotos hochgeladen.");
+    const uploaded = await res.json();
+    if ($("#f-slug").value.trim() !== slug) return; // inzwischen anderes Atelier offen
+    uploaded.forEach((p) => addGalleryRow(`../editor-server/fotos/${slug}/${p.name}`));
+    setStatus("Fotos hochgeladen und in die Galerie übernommen. Bitte noch speichern.");
     loadPhotos(slug);
   } catch (err) {
     setStatus("Fehler beim Hochladen: " + err.message, true);
   }
+}
+
+$("#photo-upload").addEventListener("change", async (e) => {
+  await uploadPhotos(e.target.files);
   e.target.value = "";
+});
+
+const dropZone = $("#drop-zone");
+// Daneben fallengelassene Dateien wuerden sonst die Seite ersetzen (ungespeicherte Eingaben weg)
+["dragover", "drop"].forEach((type) => window.addEventListener(type, (e) => {
+  if (e.dataTransfer && e.dataTransfer.types.includes("Files")) e.preventDefault();
+}));
+["dragenter", "dragover"].forEach((type) => dropZone.addEventListener(type, (e) => {
+  e.preventDefault();
+  dropZone.classList.add("over");
+}));
+dropZone.addEventListener("dragleave", (e) => {
+  if (!dropZone.contains(e.relatedTarget)) dropZone.classList.remove("over");
+});
+dropZone.addEventListener("drop", (e) => {
+  e.preventDefault();
+  dropZone.classList.remove("over");
+  uploadPhotos(e.dataTransfer.files);
 });
 
 function openEditor(slug) {
