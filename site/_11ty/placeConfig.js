@@ -6,7 +6,7 @@
 const CITY_THRESHOLD = { CH: 2, DE: 3, AT: 3 };
 
 // Stadtseiten, die schon mit weniger Ateliers entstehen (Schluessel = Stadtname im Datensatz).
-const CITY_MIN = { AT: { Salzburg: 1, Innsbruck: 2 } };
+const CITY_MIN = { DE: { Bremerhaven: 1 }, AT: { Salzburg: 1, Innsbruck: 2 } };
 
 // Orte, die zu einer anderen Stadt gezaehlt werden (Schlüssel = Ortsname im Datensatz).
 const CITY_ALIAS = {
@@ -19,6 +19,8 @@ const CITY_ALIAS = {
 const CITY_STATES = { BE: "Berlin", HH: "Hamburg", HB: "Bremen" };
 // Stadtstaaten pro Land (Oesterreich: Wien ist zugleich Bundesland).
 const CITY_STATES_BY_ISO = { DE: CITY_STATES, AT: { W: "Wien" } };
+// Orte in einem Stadtstaat-Bundesland, die eine eigene Stadt sind (Bremerhaven liegt im Land Bremen).
+const CITY_STATE_EXCEPTIONS = ["Bremerhaven"];
 
 // Regionen. "codes" sind die Kantons- bzw. Bundesland-Kuerzel aus studios.json (Feld "region").
 // BS gehoert zur Nordwestschweiz, seine Ateliers stehen aber immer auf der Basel-Seite.
@@ -70,4 +72,4 @@ const REGION_SEGMENT = { CH: "regionen", DE: "bundeslaender", AT: "bundeslaender
 // unter /__neu/ (noindex). Beim Umschalten auf "" wird die neue Struktur live.
 const PREVIEW_PREFIX = "";
 
-module.exports = { CITY_THRESHOLD, CITY_MIN, CITY_ALIAS, CITY_STATES, CITY_STATES_BY_ISO, REGIONS, REGION_SEGMENT, REGION_SHOWS_ALL, PREVIEW_PREFIX };
+module.exports = { CITY_THRESHOLD, CITY_MIN, CITY_ALIAS, CITY_STATES, CITY_STATES_BY_ISO, CITY_STATE_EXCEPTIONS, REGIONS, REGION_SEGMENT, REGION_SHOWS_ALL, PREVIEW_PREFIX };

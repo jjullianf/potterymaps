@@ -11,7 +11,7 @@ function regionFor(iso, code) {
 // Name der Stadt, zu der ein Atelier gezaehlt wird (Alias und Stadtstaaten beruecksichtigt).
 function cityKeyFor(iso, s) {
   const states = cfg.CITY_STATES_BY_ISO[iso] || {};
-  if (states[s.region]) return states[s.region];
+  if (states[s.region] && !cfg.CITY_STATE_EXCEPTIONS.includes(s.city)) return states[s.region];
   const alias = cfg.CITY_ALIAS[iso] || {};
   return alias[s.city] || s.city;
 }
