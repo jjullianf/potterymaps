@@ -1,12 +1,14 @@
 :root {
-  /* Ruhige Grundfarben, ein Akzent (Kobaltblau). Waerme kommt nur vom Logo und von Fotos. */
+  /* Ruhige Grundfarben, ein Akzent (Terracotta, passend zu Logo und Fotos). */
   --color-bg: #ffffff;
   --color-bg-alt: #f6f5f3;
   --color-text: #1c1c1a;
   --color-text-muted: #6b6963;
-  --color-accent: #1f3fae;
-  --color-accent-hover: #172f85;
-  --color-accent-soft: #eef1fb;
+  --color-accent: #a4532a;
+  --color-accent-hover: #86421f;
+  --color-accent-soft: #fbf0e8;
+  /* Orange aus dem Logo, nur fuer Deko (zu hell fuer Text) */
+  --color-brush: #e09869;
   --color-accent-2: #55544f;
   --color-accent-2-hover: #3d3c38;
   --color-card: #ffffff;
@@ -1364,7 +1366,7 @@ input.place-filter {
 .place-head { margin-bottom: 1.25rem; }
 .place-head h1 { margin: 0; }
 .lead { color: var(--color-accent-2); margin: 0; max-width: 56ch; }
-.brush { display: block; width: 180px; height: 12px; fill: var(--color-accent); margin: 0.5rem 0 1rem; }
+.brush { display: block; width: 180px; height: 12px; fill: var(--color-brush); margin: 0.5rem 0 1rem; }
 .place-cols { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 3rem; align-items: start; }
 .place-map { margin-top: 1rem; }
 .place-map .map-consent-gate { padding: 1.25rem; }
