@@ -138,6 +138,13 @@ function buildCityInsights(city, otherCities) {
 
   // FAQ (reiner Text, auch fuer FAQPage-JSON-LD)
   const faqs = [];
+  // Erste Frage: die direkte Suchanfrage, beantwortet mit den Namen der Ateliers
+  faqs.push({
+    q: `Wo kann ich ${inName} Keramik bemalen?`,
+    a: n === 1
+      ? `${inName.charAt(0).toUpperCase()}${inName.slice(1)} kannst du bei ${lbl(list[0])} Keramik bemalen. Adresse, Öffnungszeiten und Buchung stehen auf dieser Seite.`
+      : `Zum Keramik bemalen ${inName} gibt es ${names(list, 12)}. Adressen, Öffnungszeiten, Preise und Buchung stehen auf dieser Seite.`,
+  });
   if (priced.length) {
     let a = `${priceAnswer} Am günstigsten startet ${lbl(priced[0].s)}.`;
     if (n === 1) {

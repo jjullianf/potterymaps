@@ -1,0 +1,28 @@
+---js
+{
+  title: "Keramik bemalen ohne Termin: Walk-in Ateliers nach Stadt | potterymaps",
+  description: "Spontan Keramik bemalen ohne Reservierung: Ateliers in Deutschland, bei denen du ohne Termin vorbeikommen kannst, mit Öffnungszeiten und nach Stadt sortiert.",
+  headline: "Keramik bemalen ohne Termin: Ateliers nach Stadt",
+  teaser: "Ateliers, in denen du spontan vorbeikommen kannst, mit Öffnungszeiten.",
+  datePublished: "2026-12-29",
+  blogOrder: 3,
+  faqs: [
+    { q: "Bekomme ich ohne Reservierung sicher einen Platz?", a: "Nein. Spontan geht nur, solange ein Tisch frei ist. Am Wochenende, in den Ferien und vor Weihnachten lohnt sich eine Reservierung." },
+    { q: "Gilt das auch für Gruppen?", a: "Größere Gruppen sollten sich fast immer vorher anmelden." },
+  ],
+  eleventyComputed: {
+    list: (data) => data.guideLists.walkinCities(data.countryData.de.studios),
+  },
+}
+---
+<p>Nicht jeder Besuch lässt sich planen. In diesen Ateliers kannst du ohne Reservierung vorbeikommen, solange Platz ist. Schau vor dem Losgehen kurz auf die Website, weil sich Zeiten ändern können.</p>
+
+{% for c in list %}
+<h2>{{ c.name }}</h2>
+<ul>
+  {% for s in c.studios %}<li><a href="{{ s.href }}">{{ s.name }}</a>{% if s.text %}: {{ s.text }}{% endif %}</li>{% endfor %}
+</ul>
+{% endfor %}
+
+<p class="studio-disclaimer">Alle Angaben ohne Gewähr. Sie stammen von den Ateliers oder ihren Websites.</p>
+<p>Auf potterymaps vergleichst du Ateliers in deiner Stadt nach Preis, Buchung und Angebot und findest sie auf der Karte. <a href="/de/alle-staedte/">Ateliers in deiner Stadt finden &rarr;</a></p>

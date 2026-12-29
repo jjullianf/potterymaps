@@ -75,7 +75,6 @@
     <nav id="site-nav">
       <a href="{{ country.path }}/">Home</a>
       <a href="{{ country.path }}/alle-staedte/">Alle Städte</a>
-      {% if country.hasBlog %}<a href="{{ country.path }}/blog/">Blog</a>{% endif %}
       <a href="{{ country.path }}/ueber-uns/">Über uns</a>
       <a href="{{ country.path }}/kontakt/">Kontakt</a>
       {% if countries.length > 1 %}
@@ -94,6 +93,7 @@
   <footer class="site-footer">
     <nav>
       {% if country.code == "de" %}<a href="/de/kindergeburtstag/">Kindergeburtstag</a>{% endif %}
+      {% if country.hasBlog %}<a href="{{ country.path }}/blog/">Ratgeber</a>{% endif %}
       <a href="{{ country.path }}/ueber-uns/">Über uns</a>
       <a href="{{ country.path }}/kontakt/">Kontakt</a>
       <a href="{{ country.path }}/datenschutz/">Datenschutzerklärung</a>

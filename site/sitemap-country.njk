@@ -12,7 +12,7 @@
   <url><loc>{{ site.url }}{{ country.path }}/studio-eintragen/</loc></url>
   {% if country.hasBlog %}
   <url><loc>{{ site.url }}{{ country.path }}/blog/</loc></url>
-  {% for post in collections.blogPosts %}
+  {% for post in (collections.blogPostsDe if country.code == "de" else collections.blogPosts) %}
   <url><loc>{{ site.url }}{{ post.url }}</loc></url>
   {% endfor %}
   {% endif %}

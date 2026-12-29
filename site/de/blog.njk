@@ -1,0 +1,48 @@
+---js
+{
+  layout: "base.njk",
+  title: "Blog: Ratgeber zum Keramik bemalen in Deutschland | potterymaps",
+  description: "Ratgeber zum Keramik bemalen in Deutschland: Kosten, Ablauf für Anfänger, Ateliers ohne Termin, Junggesellinnenabschied, Teamevent und Kindergeburtstag.",
+  permalink: "/de/blog/",
+  pagination: {
+    data: "countries",
+    size: 1,
+    alias: "country",
+    before: (items) => items.filter((c) => c.code === "de"),
+  },
+  eleventyComputed: {
+    jsonLdBreadcrumb: (data) => ({
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Startseite", item: `${data.site.url}/de/` },
+        { "@type": "ListItem", position: 2, name: "Blog", item: `${data.site.url}/de/blog/` },
+      ],
+    }),
+  },
+}
+---
+<article class="static-page blog-overview">
+  <p class="breadcrumb"><a href="/de/">Startseite</a> &raquo; Blog</p>
+  <h1>Ratgeber zum Keramik bemalen</h1>
+  <p>Kosten, Ablauf und Ideen für Gruppen, mit Ateliers aus dem potterymaps Verzeichnis.</p>
+
+  <ul class="blog-cards">
+    {% for post in collections.blogPostsDe %}
+    <li class="blog-card">
+      <a class="blog-card-link" href="{{ post.url }}">
+        <h2 class="blog-card-title">{{ post.data.headline }}</h2>
+        <p class="blog-card-teaser">{{ post.data.teaser }}</p>
+        <span class="blog-card-more">Weiterlesen &rarr;</span>
+      </a>
+    </li>
+    {% endfor %}
+    <li class="blog-card">
+      <a class="blog-card-link" href="/de/kindergeburtstag/">
+        <h2 class="blog-card-title">Keramik bemalen zum Kindergeburtstag</h2>
+        <p class="blog-card-teaser">Ateliers mit eigenen Angaben zu Alter, Gruppengröße und Ablauf, nach Stadt sortiert.</p>
+        <span class="blog-card-more">Weiterlesen &rarr;</span>
+      </a>
+    </li>
+  </ul>
+</article>

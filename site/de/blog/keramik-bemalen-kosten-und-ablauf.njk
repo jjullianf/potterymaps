@@ -1,0 +1,51 @@
+---js
+{
+  title: "Keramik bemalen: Kosten, Ablauf und Preise in Deutschland | potterymaps",
+  description: "Was kostet Keramik bemalen in Deutschland und wie läuft es ab? Die drei üblichen Preismodelle mit Beispielen aus Ateliers und der Ablauf vom Rohling bis zur Abholung.",
+  headline: "Keramik bemalen in Deutschland: Kosten und Ablauf",
+  teaser: "Die üblichen Preismodelle mit Beispielen und der Ablauf vom Rohling bis zur Abholung.",
+  datePublished: "2026-12-29",
+  blogOrder: 1,
+  faqs: [
+    { q: "Was kostet eine Tasse bemalen?", a: "In den Beispielen auf dieser Seite kostet eine Tasse je nach Atelier etwa 16 bis 35 €. Manche Ateliers berechnen zusätzlich eine Studiogebühr oder setzen einen Mindestumsatz an." },
+    { q: "Sind Farben und Brennen im Preis enthalten?", a: "Meistens ja, entweder im Preis des Rohlings oder in der Studiogebühr. Ob es im Einzelfall so ist, steht beim jeweiligen Atelier." },
+    { q: "Wann kann ich mein Stück abholen?", a: "Das Stück muss glasiert und gebrannt werden. Je nach Atelier dauert das einige Tage bis mehrere Wochen." },
+  ],
+  eleventyComputed: {
+    S: (data) => { const out = {}; (data.countryData.de.studios || []).forEach((s) => (out[s.slug] = s)); return out; },
+  },
+}
+---
+{% macro a(s) %}{% if s %}<a href="{{ s.pagePath }}">{{ s.name }}</a>{% endif %}{% endmacro %}
+<p>Beim Keramik bemalen suchst du dir einen fertigen Rohling aus und gestaltest ihn mit Farbe. Glasieren und Brennen übernimmt das Atelier. Hier liest du, wie das abläuft und wie sich der Preis zusammensetzt.</p>
+
+<h2>So läuft Keramik bemalen ab</h2>
+<ol>
+  <li><strong>Platz buchen oder vorbeikommen.</strong> Viele Ateliers arbeiten mit Reservierung, einige auch <a href="/de/blog/keramik-bemalen-ohne-termin/">ohne Termin</a>.</li>
+  <li><strong>Rohling wählen.</strong> Zum Beispiel Tasse, Teller, Schale, Vase oder Figur.</li>
+  <li><strong>Bemalen.</strong> Farben und Werkzeug stellt das Atelier.</li>
+  <li><strong>Glasieren und brennen.</strong> Das passiert nach deinem Besuch.</li>
+  <li><strong>Abholen.</strong> Je nach Atelier nach einigen Tagen bis mehreren Wochen.</li>
+</ol>
+
+<h2>Was kostet Keramik bemalen?</h2>
+<p>Der Preis hängt vom Stück und vom Atelier ab. Drei Modelle kommen häufig vor. Die Beispiele stammen von den Ateliers, Stand Dezember 2026.</p>
+
+<h3>Nur das Stück bezahlen</h3>
+<p>Farben, Glasur und Brand sind im Preis des Rohlings enthalten. Ein Beispiel ist {{ a(S["ceramify-studio-dellbrueck-koeln"]) }} in Köln: Rohlinge kosten 20 bis 60 €, Tassen und Becher etwa 25 bis 35 €.</p>
+
+<h3>Studiogebühr plus Stück</h3>
+<p>Du zahlst einen festen Betrag pro Person und dazu den Rohling. Bei {{ a(S["layers-koeln"]) }} sind es 4,90 € Studiogebühr, Tassen kosten 21 bis 29 €. {{ a(S["studio-fein-koeln"]) }} berechnet 5 € pro Person, Rohlinge gibt es ab 15 €.</p>
+
+<h3>Mindestumsatz</h3>
+<p>Du wählst frei, gibst aber mindestens einen bestimmten Betrag aus. Bei {{ a(S["pottery-lab-innenstadt-koeln"]) }} und {{ a(S["glaze-koeln"]) }} sind es 20 € pro Person. Bei Glaze zahlen Kinder unter zwölf Jahren nur ihr Stück.</p>
+
+<h2>Darauf solltest du achten</h2>
+<ul>
+  <li>Kommt eine Studiogebühr dazu?</li>
+  <li>Gibt es einen Mindestumsatz?</li>
+  <li>Was gilt, wenn du absagst?</li>
+  <li>Wann ist das Stück fertig, und kann es verschickt werden?</li>
+</ul>
+
+<p>Auf potterymaps vergleichst du Ateliers in deiner Stadt nach Preis, Buchung und Angebot und findest sie auf der Karte. <a href="/de/alle-staedte/">Ateliers in deiner Stadt finden &rarr;</a></p>

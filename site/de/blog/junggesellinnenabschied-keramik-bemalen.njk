@@ -1,0 +1,43 @@
+---js
+{
+  title: "JGA Keramik bemalen: Ideen und Ateliers in Deutschland | potterymaps",
+  description: "Keramik bemalen als Junggesellinnenabschied: Ideen für den Ablauf, Fragen vor der Buchung und Ateliers mit eigenen Angaben, nach Stadt sortiert.",
+  headline: "Junggesellinnenabschied: Keramik bemalen als Gruppe",
+  teaser: "Ideen für den Ablauf, Fragen vor der Buchung und Ateliers nach Stadt.",
+  datePublished: "2026-12-29",
+  blogOrder: 4,
+  faqs: [
+    { q: "Wie früh sollten wir buchen?", a: "So früh wie möglich, vor allem für Samstage. Kleine Ateliers haben nur wenige Tische." },
+    { q: "Bekommt die Braut ihr Stück rechtzeitig?", a: "Nur wenn zwischen Termin und Hochzeit genug Zeit für Glasur und Brand bleibt. Frag beim Buchen nach der aktuellen Wartezeit." },
+  ],
+  eleventyComputed: {
+    list: (data) => data.guideLists.eventCities(data.countryData.de.studios, /junggesell|\bJGA\b/i),
+  },
+}
+---
+<p>Beim Junggesellinnenabschied im Atelier sitzt die Gruppe an einem Tisch, malt und redet. Am Ende hat jede Person ein eigenes Stück, oder alle gestalten etwas für die Braut.</p>
+
+<h2>Ideen für die Gruppe</h2>
+<ul>
+  <li>Alle bemalen einen Teller für ein gemeinsames Service fürs Brautpaar.</li>
+  <li>Jede Person bemalt eine Tasse mit einer Erinnerung an die Braut.</li>
+  <li>Die Stücke werden reihum weitergegeben, sodass alle an jedem mitmalen.</li>
+</ul>
+
+<h2>Das klärt ihr vor der Buchung</h2>
+<ul>
+  <li>Wie viele Personen passen an einen Tisch, und gibt es eine Mindestzahl?</li>
+  <li>Dürft ihr Getränke und Snacks mitbringen?</li>
+  <li>Gibt es eine Anzahlung, und was passiert bei Absagen?</li>
+  <li>Wer holt die Stücke ab?</li>
+</ul>
+
+{% for c in list %}
+<h2>{{ c.name }}</h2>
+<ul>
+  {% for s in c.studios %}<li><a href="{{ s.href }}">{{ s.name }}</a>: {{ s.text }}</li>{% endfor %}
+</ul>
+{% endfor %}
+
+<p class="studio-disclaimer">Alle Angaben ohne Gewähr. Bitte frag Preise und Termine direkt beim Atelier an.</p>
+<p>Auf potterymaps vergleichst du Ateliers in deiner Stadt nach Preis, Buchung und Angebot und findest sie auf der Karte. <a href="/de/alle-staedte/">Ateliers in deiner Stadt finden &rarr;</a></p>

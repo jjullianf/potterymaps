@@ -40,7 +40,7 @@ const COUNTRIES = {
     richCityPages: true,
     lang: "de-DE",
     hreflang: "de-DE",
-    hasBlog: false,
+    hasBlog: true,
     seoHome: true,
     enabled: true,
   },

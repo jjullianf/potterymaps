@@ -1,0 +1,36 @@
+---js
+{
+  title: "Teamevent Keramik bemalen: Firmenfeier im Atelier | potterymaps",
+  description: "Keramik bemalen als Teamevent oder Firmenfeier: Planung, Fragen vor der Anfrage und Ateliers in Deutschland mit eigenen Angaben für Gruppen, nach Stadt sortiert.",
+  headline: "Teamevent: Keramik bemalen mit Kolleginnen und Kollegen",
+  teaser: "Planung, Fragen vor der Anfrage und Ateliers mit Angaben für Firmen, nach Stadt.",
+  datePublished: "2026-12-29",
+  blogOrder: 5,
+  faqs: [
+    { q: "Braucht jemand Vorkenntnisse?", a: "Nein. Jede Person arbeitet im eigenen Tempo, und das Atelier erklärt die Grundlagen." },
+    { q: "Bekommt die Firma eine Rechnung?", a: "Das regelt jedes Atelier selbst. Frag bei der Anfrage nach Rechnung und Zahlungsart." },
+  ],
+  eleventyComputed: {
+    list: (data) => data.guideLists.eventCities(data.countryData.de.studios, /firmen|team|betriebs/i),
+  },
+}
+---
+<p>Keramik bemalen eignet sich für Teams, weil niemand sportlich oder besonders kreativ sein muss. Es bleibt Zeit für Gespräche, und alle nehmen später etwas Eigenes mit ins Büro oder nach Hause.</p>
+
+<h2>Planung in vier Schritten</h2>
+<ol>
+  <li><strong>Gruppe und Budget klären.</strong> Wie viele kommen, und wie viel pro Person ist vorgesehen?</li>
+  <li><strong>Früh anfragen.</strong> Vor Weihnachten sind viele Termine vergeben.</li>
+  <li><strong>Raum prüfen.</strong> Kann das Atelier exklusiv gebucht werden, oder kommt es zu euch?</li>
+  <li><strong>Abholung organisieren.</strong> Am besten holt eine Person alle Stücke gemeinsam ab.</li>
+</ol>
+
+{% for c in list %}
+<h2>{{ c.name }}</h2>
+<ul>
+  {% for s in c.studios %}<li><a href="{{ s.href }}">{{ s.name }}</a>: {{ s.text }}</li>{% endfor %}
+</ul>
+{% endfor %}
+
+<p class="studio-disclaimer">Alle Angaben ohne Gewähr. Bitte frag Preise und Termine direkt beim Atelier an.</p>
+<p>Auf potterymaps vergleichst du Ateliers in deiner Stadt nach Preis, Buchung und Angebot und findest sie auf der Karte. <a href="/de/alle-staedte/">Ateliers in deiner Stadt finden &rarr;</a></p>

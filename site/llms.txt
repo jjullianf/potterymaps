@@ -1,16 +1,28 @@
 # potterymaps
 
-> potterymaps.com ist ein unabhängiges, kostenloses Verzeichnis für Ateliers und Keramik-Cafés, in denen man Keramik selbst bemalen kann (Pottery Painting, Ceramic Painting) in der Schweiz und in Deutschland. Zu jedem Atelier gibt es Adresse, Öffnungszeiten, Preise, Reservierungsregeln, Abholzeit und Angebote für Gruppen und Events. Die Angaben stammen aus den öffentlichen Websites der Ateliers und werden regelmässig geprüft.
+> potterymaps.com ist ein unabhängiges, kostenloses Verzeichnis für Ateliers und Keramik-Cafés, in denen man Keramik selbst bemalen kann (Pottery Painting, Ceramic Painting) in der Schweiz, in Deutschland und in Österreich. Zu jedem Atelier gibt es Adresse, Öffnungszeiten, Preise, Reservierungsregeln, Abholzeit und Angebote für Gruppen und Events. Die Angaben stammen aus den öffentlichen Websites der Ateliers und werden regelmässig geprüft.
 
 ## Wichtige Seiten
 - [Schweiz: alle Städte](https://www.potterymaps.com/ch/alle-staedte/): Übersicht aller Schweizer Städte mit Ateliers
 - [Deutschland: alle Städte](https://www.potterymaps.com/de/alle-staedte/): Übersicht aller deutschen Städte mit Ateliers
+- [Österreich: alle Städte](https://www.potterymaps.com/at/alle-staedte/): Übersicht aller österreichischen Städte mit Ateliers
 - [Schweiz: Karte](https://www.potterymaps.com/ch/karte/)
 - [Deutschland: Karte](https://www.potterymaps.com/de/karte/)
+- [Österreich: Karte](https://www.potterymaps.com/at/karte/)
+
+## Ratgeber
+- [Deutschland: Kosten und Ablauf](https://www.potterymaps.com/de/blog/keramik-bemalen-kosten-und-ablauf/)
+- [Deutschland: Keramik bemalen ohne Termin](https://www.potterymaps.com/de/blog/keramik-bemalen-ohne-termin/)
+- [Deutschland: Tipps für Anfänger](https://www.potterymaps.com/de/blog/keramik-bemalen-anfaenger/)
+- [Deutschland: Junggesellinnenabschied](https://www.potterymaps.com/de/blog/junggesellinnenabschied-keramik-bemalen/)
+- [Deutschland: Teamevent](https://www.potterymaps.com/de/blog/teamevent-keramik-bemalen/)
+- [Deutschland: Kindergeburtstag](https://www.potterymaps.com/de/kindergeburtstag/)
+- [Österreich: Preise, Ablauf und Ateliers](https://www.potterymaps.com/at/ratgeber/keramik-bemalen-oesterreich/)
+- [Schweiz: alle Ratgeber](https://www.potterymaps.com/ch/blog/)
 
 ## Seitenaufbau
-- Stadtseiten (`/ch/staedte/<stadt>/`, `/de/staedte/<stadt>/`): alle Ateliers der Stadt mit Preisen, Öffnungszeiten, Reservierung, Abholzeit, Kontakt und Karte, dazu Preisspanne, Vergleichstabelle, häufige Fragen
-- Regionsseiten (`/ch/regionen/<region>/`, `/de/bundeslaender/<bundesland>/`): Ateliers aus kleineren Orten einer Region, gleiche Angaben wie auf den Stadtseiten
+- Stadtseiten (`/ch/staedte/<stadt>/`, `/de/staedte/<stadt>/`, `/at/staedte/<stadt>/`): alle Ateliers der Stadt mit Preisen, Öffnungszeiten, Reservierung, Abholzeit, Kontakt und Karte, dazu Preisspanne, Vergleichstabelle, häufige Fragen
+- Regionsseiten (`/ch/regionen/<region>/`, `/de/bundeslaender/<bundesland>/`, `/at/bundeslaender/<bundesland>/`): Ateliers aus kleineren Orten einer Region, gleiche Angaben wie auf den Stadtseiten
 
 ## Hinweise
 - Preise und Zeiten können sich ändern. Alle Angaben ohne Gewähr, bitte beim Atelier prüfen.
