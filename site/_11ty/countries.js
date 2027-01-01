@@ -15,6 +15,8 @@ const COUNTRIES = {
     faqPriceLead: " und liegen meist zwischen CHF 15 und 50,",
     faqExampleCities: ", u. a. in Zürich, Basel, Bern, Genf, Luzern und vielen weiteren Städten",
     currency: "CHF",
+    // Startseite: diese Staedte rueckt homeCities.js an Platz 6 und 7, statt der ausgeblendeten
+    homeCities: { add: ["Zug", "Solothurn"], hide: ["Genève", "Fribourg"] },
     mapView: { lat: 46.9, lng: 8.2, zoom: 8 },
     richCityPages: true,
     lang: "de-CH",

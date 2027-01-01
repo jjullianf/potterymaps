@@ -6,7 +6,8 @@
 const CITY_THRESHOLD = { CH: 2, DE: 3, AT: 3 };
 
 // Stadtseiten, die schon mit weniger Ateliers entstehen (Schluessel = Stadtname im Datensatz).
-const CITY_MIN = { DE: { Bremerhaven: 1 }, AT: { Salzburg: 1, Innsbruck: 2 } };
+const CITY_MIN = {
+  CH: { Zug: 1, Solothurn: 1 }, DE: { Bremerhaven: 1 }, AT: { Salzburg: 1, Innsbruck: 2 } };
 
 // Orte, die zu einer anderen Stadt gezaehlt werden (Schlüssel = Ortsname im Datensatz).
 const CITY_ALIAS = {

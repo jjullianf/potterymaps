@@ -72,8 +72,8 @@
     },
     homeH1: (data) => (data.country.seoHome ? `Keramik bemalen ${data.country.nameIn}: Finde dein Atelier` : "Finde dein Atelier zum Keramik bemalen"),
     // Groesste Staedte fuer die Schnellzugriffe im Kopf und die Liste darunter
-    topPlaces: (data) => (data.places || []).filter((p) => p.kind === "city").sort((a, b) => b.count - a.count).slice(0, 6).map((p) => ({ name: p.name, path: p.path })),
-    allCityPlaces: (data) => (data.places || []).filter((p) => p.kind === "city").sort((a, b) => b.count - a.count).slice(0, 16).map((p) => ({ name: p.name, path: p.path, count: p.count })),
+    topPlaces: (data) => require(process.cwd() + "/_11ty/homeCities.js")(data.places, data.country).slice(0, data.country.code === "ch" ? 7 : 6).map((p) => ({ name: p.name, path: p.path })),
+    allCityPlaces: (data) => require(process.cwd() + "/_11ty/homeCities.js")(data.places, data.country).slice(0, 16).map((p) => ({ name: p.name, path: p.path, count: p.count })),
     // Regionsseiten: Ateliers ausserhalb der grossen Staedte
     homeRegions: (data) => (data.places || []).filter((p) => p.kind === "region").map((p) => ({ name: p.name, path: p.path, inName: p.inName })),
     jsonLdItemList: (data) =>
